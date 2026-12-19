@@ -26,10 +26,13 @@ async function main() {
     process.exit(1);
   }
 
-  const samplePath = path.resolve(
-    __dirname,
-    "../../seed-data/samples/case-a-oversized-10kw-ongrid-quote.png",
-  );
+  const argPath = process.argv[2];
+  const samplePath = argPath
+    ? path.resolve(process.cwd(), argPath)
+    : path.resolve(
+        __dirname,
+        "../../seed-data/samples/case-a-oversized-10kw-ongrid-quote.png",
+      );
   if (!fs.existsSync(samplePath)) {
     console.error("Sample file not found:", samplePath);
     process.exit(1);
