@@ -1,22 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f6f8;
+  --background: #f4f6f9;
   --surface: #ffffff;
-  --surface-subtle: #eef0f4;
-  --surface-navy: #04245c;
-  --foreground: #0f172a;
-  --foreground-secondary: #475569;
-  --foreground-muted: #64748b;
-  --border: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
+  --surface-subtle: #ebeff4;
+  --surface-ink: #081b3a;
+  --foreground: #0d1626;
+  --foreground-secondary: #465367;
+  --foreground-muted: #5d6a7e;
+  --border: rgba(8, 27, 58, 0.09);
+  --border-strong: rgba(8, 27, 58, 0.17);
   --accent: #0f52ff;
-  --accent-hover: #0a42d6;
-  --accent-soft: #eff4ff;
+  --accent-hover: #0b41d1;
+  --accent-soft: #eef3ff;
   --accent-foreground: #ffffff;
   --status-red: #b42318;
-  --status-solid: #157347;
-  --status-amber: #a16207;
+  --status-red-bg: #fef3f2;
+  --status-solid: #137345;
+  --status-solid-bg: #ecfdf3;
+  --status-amber: #9a5b04;
+  --status-amber-bg: #fffaeb;
+  --bolt-yellow: #f5b400;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -30,35 +35,122 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-ibm-plex-sans);
+  --font-mono: var(--font-ibm-plex-mono);
 }
 
-html,
+html {
+  background-color: var(--background);
+  color: var(--foreground);
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-ibm-plex-sans), system-ui, -apple-system, sans-serif;
   text-rendering: optimizeLegibility;
+  caret-color: var(--accent);
 }
 
-@keyframes wm-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Browser surfaces themed to the Wattmark meter palette */
+::selection {
+  background-color: rgba(15, 82, 255, 0.16);
+  color: var(--surface-ink);
 }
 
-.wm-enter {
-  animation: wm-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+a {
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(8, 27, 58, 0.2) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(8, 27, 58, 0.2);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(8, 27, 58, 0.34);
+}
+
+/* Subtle meter-ledger dot grid reserved strictly for the interactive hero instrument */
+.wm-ledger-grid {
+  background-image: radial-gradient(rgba(8, 27, 58, 0.085) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Crisp custom range slider for the 200-unit cliff instrument */
+.wm-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #137345 0%,
+    #137345 64%,
+    #f5b400 64%,
+    #f5b400 66.6%,
+    #b42318 66.6%,
+    #b42318 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.wm-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.5px solid var(--surface-ink);
+  box-shadow: 0 2px 6px rgba(8, 27, 58, 0.18);
+  transition: transform 140ms var(--ease-out-expo), border-color 140ms var(--ease-out-expo);
+}
+
+.wm-range::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  border-color: var(--accent);
+}
+
+.wm-range::-webkit-slider-thumb:active {
+  transform: scale(0.96);
+}
+
+.wm-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.5px solid var(--surface-ink);
+  box-shadow: 0 2px 6px rgba(8, 27, 58, 0.18);
+  transition: transform 140ms var(--ease-out-expo), border-color 140ms var(--ease-out-expo);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wm-enter {
-    animation: none;
+  html {
+    scroll-behavior: auto;
   }
 }

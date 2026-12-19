@@ -14,6 +14,8 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { GsapPageScope } from "@/components/gsap-motion";
+import { StepProgress } from "@/components/step-progress";
 import { useScribbleRouter } from "@/components/scribble-transition";
 import {
   createManualBillDraft,
@@ -45,6 +47,7 @@ function UploadScreenContent() {
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
+  const [dragTarget, setDragTarget] = useState<"quote" | "bill" | null>(null);
 
   useEffect(() => {
     const paramMode = searchParams.get("mode");
@@ -135,7 +138,7 @@ function UploadScreenContent() {
       setBusy(true);
       setErrorMsg(null);
       setWarningMsg(null);
-      setStatusMsg(`Loading sample ${filename}…`);
+      setStatusMsg(`Loading ${filename}`);
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error("Could not load sample file.");
@@ -196,36 +199,39 @@ function UploadScreenContent() {
   const canProceed = mode === "solar_audit" ? quotes.length > 0 : bill !== null;
 
   return (
-    <div className="wm-enter space-y-6">
-      {/* Header + Mode Switcher */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="font-mono text-xs font-medium text-[var(--accent)]">Step 1 of 3</p>
-          <h2 className="mt-1 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-[#04245c]">
-            {mode === "solar_audit"
-              ? "Upload quotes and bill"
-              : "Upload electricity bill"}
-          </h2>
-          <p className="mt-1 text-sm text-[var(--foreground-secondary)]">
-            {mode === "solar_audit"
-              ? "Add 1 to 3 WhatsApp quotes (PDF or photo) and an optional DISCO or K-Electric bill."
-              : "Read the front photo of your bill or enter the 12 monthly unit counts manually."}
-          </p>
+    <GsapPageScope className="space-y-8">
+      {/* Header + Progress + Mode Switcher */}
+      <div
+        data-gsap="hero"
+        className="flex flex-col gap-5 border-b border-[var(--border)] pb-6 lg:flex-row lg:items-end lg:justify-between"
+      >
+        <div className="space-y-3">
+          <StepProgress current={1} />
+          <div>
+            <h1 className="text-[28px] leading-[1.15] font-semibold tracking-[-0.024em] text-[var(--surface-ink)]">
+              {mode === "solar_audit" ? "Upload quotes and bill" : "Upload electricity bill"}
+            </h1>
+            <p className="mt-1.5 max-w-[58ch] text-[14px] leading-relaxed text-[var(--foreground-secondary)]">
+              {mode === "solar_audit"
+                ? "Add 1 to 3 WhatsApp quotes (PDF or photo) and an optional DISCO or K-Electric bill."
+                : "Upload the front photo of your bill or type the 12 monthly unit counts manually."}
+            </p>
+          </div>
         </div>
 
         <div
           role="tablist"
           aria-label="Audit mode"
-          className="inline-grid grid-cols-2 gap-1 rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:w-[290px]"
+          className="inline-grid grid-cols-2 gap-1 rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:w-[296px]"
         >
           <button
             role="tab"
             type="button"
             aria-selected={mode === "solar_audit"}
             onClick={() => switchMode("solar_audit")}
-            className={`h-9 rounded-[8px] px-3 text-[13px] font-medium transition-colors ${
+            className={`h-9 rounded-[8px] px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 ${
               mode === "solar_audit"
-                ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm"
+                ? "bg-[var(--surface)] text-[var(--surface-ink)] shadow-[0_1px_2px_rgba(8,27,58,0.08)]"
                 : "text-[var(--foreground-secondary)] hover:text-[var(--foreground)]"
             }`}
           >
@@ -236,9 +242,9 @@ function UploadScreenContent() {
             type="button"
             aria-selected={mode === "cliff_shield"}
             onClick={() => switchMode("cliff_shield")}
-            className={`h-9 rounded-[8px] px-3 text-[13px] font-medium transition-colors ${
+            className={`h-9 rounded-[8px] px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 ${
               mode === "cliff_shield"
-                ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm"
+                ? "bg-[var(--surface)] text-[var(--surface-ink)] shadow-[0_1px_2px_rgba(8,27,58,0.08)]"
                 : "text-[var(--foreground-secondary)] hover:text-[var(--foreground)]"
             }`}
           >
@@ -247,17 +253,23 @@ function UploadScreenContent() {
         </div>
       </div>
 
-      {/* Status / Errors */}
+      {/* Status / Error Feedback */}
       {busy && statusMsg ? (
-        <div className="flex items-center gap-3 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-4 py-3 text-sm font-medium text-[#04245c]">
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-4 py-3 text-[14px] font-medium text-[var(--surface-ink)]"
+        >
           <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--accent)]" />
           <span>{statusMsg}</span>
         </div>
       ) : null}
 
       {errorMsg ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-[#b42318]">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} />
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-[var(--status-red-bg)] px-4 py-3 text-[14px] text-[var(--status-red)]"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.7} />
           <div className="flex-1">
             <p>{errorMsg}</p>
             <button
@@ -272,24 +284,23 @@ function UploadScreenContent() {
       ) : null}
 
       {warningMsg ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <RotateCcw className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} />
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-[var(--status-amber-bg)] px-4 py-3 text-[14px] text-[var(--status-amber)]">
+          <RotateCcw className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.7} />
           <p>{warningMsg}</p>
         </div>
       ) : null}
 
-      {/* Main 2-column Desktop Workspace */}
+      {/* Main 2-column Workspace */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Quotes (Mode A) or Bill (Mode B) */}
-        <div className="space-y-6 lg:col-span-7">
+        <div data-gsap="hero" className="space-y-6 lg:col-span-7">
           {mode === "solar_audit" ? (
             <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-              <div className="flex items-center justify-between">
-                <h3 className="text-[15px] font-semibold text-[var(--foreground)]">
-                  Solar quotes (1 to 3)
-                </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[15px] font-semibold text-[var(--surface-ink)]">
+                  Solar quotes
+                </h2>
                 <span className="font-mono text-xs text-[var(--foreground-muted)] tabular-nums">
-                  {quotes.length}/3 added
+                  {quotes.length} / 3 added
                 </span>
               </div>
 
@@ -309,39 +320,59 @@ function UploadScreenContent() {
                 type="button"
                 disabled={busy || quotes.length >= 3}
                 onClick={() => quoteInputRef.current?.click()}
-                className="mt-4 flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--background)] px-6 py-10 text-center transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/50 disabled:opacity-50"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragTarget("quote");
+                }}
+                onDragLeave={() => setDragTarget(null)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragTarget(null);
+                  if (e.dataTransfer.files?.length) {
+                    void handleQuoteFiles(e.dataTransfer.files);
+                  }
+                }}
+                className={`mt-4 flex w-full flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center transition-colors duration-150 disabled:opacity-50 ${
+                  dragTarget === "quote"
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                    : "border-[var(--border-strong)] bg-[var(--background)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/50"
+                }`}
               >
-                <Upload className="h-6 w-6 text-[var(--accent)]" strokeWidth={1.6} />
-                <span className="mt-3 text-sm font-medium text-[var(--foreground)]">
-                  Drop or select WhatsApp PDF / photo quote
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--accent)]">
+                  <Upload className="h-5 w-5" strokeWidth={1.65} />
+                </span>
+                <span className="mt-3 text-[14px] font-medium text-[var(--surface-ink)]">
+                  Drop or select WhatsApp PDF or photo quote
                 </span>
                 <span className="mt-1 text-xs text-[var(--foreground-muted)]">
-                  PDF (first 4 pages), JPG, PNG, WebP · resized to ~1,568 px in browser
+                  PDF (first 4 pages), JPG, PNG, WebP · resized on-device
                 </span>
               </button>
 
               {quotes.length > 0 ? (
-                <ul className="mt-4 grid gap-2.5">
+                <ul className="mt-4 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--background)]">
                   {quotes.map((q) => {
                     const foundCount = Object.values(q.fields).filter((f) => f.found).length;
                     return (
                       <li
                         key={q.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3"
+                        className="flex items-center justify-between gap-3 px-4 py-3"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <CheckCircle2
                             className={`h-4 w-4 shrink-0 ${
-                              q.extractionError ? "text-[#a16207]" : "text-[#157347]"
+                              q.extractionError
+                                ? "text-[var(--status-amber)]"
+                                : "text-[var(--status-solid)]"
                             }`}
                             strokeWidth={1.8}
                           />
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-[var(--foreground)]">
-                              {q.label}: {q.sourceName}
+                            <p className="truncate text-[14px] font-medium text-[var(--surface-ink)]">
+                              {q.label} — {q.sourceName}
                             </p>
                             <p className="font-mono text-xs text-[var(--foreground-muted)] tabular-nums">
-                              {foundCount} fields read · {q.previewUrls.length || 0} page(s)
+                              {foundCount} fields read · {q.previewUrls.length} page(s)
                             </p>
                           </div>
                         </div>
@@ -349,7 +380,7 @@ function UploadScreenContent() {
                           type="button"
                           aria-label={`Remove ${q.label}`}
                           onClick={() => removeQuote(q.id)}
-                          className="rounded-lg p-1.5 text-[var(--foreground-muted)] hover:bg-[var(--surface)] hover:text-[#b42318]"
+                          className="rounded-lg p-1.5 text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--status-red)]"
                         >
                           <Trash2 className="h-4 w-4" strokeWidth={1.6} />
                         </button>
@@ -375,7 +406,7 @@ function UploadScreenContent() {
                   }
                 >
                   <FileText className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.6} />
-                  Sample Case A (PDF)
+                  Sample Case A
                 </Button>
                 <Button
                   type="button"
@@ -391,8 +422,11 @@ function UploadScreenContent() {
                     )
                   }
                 >
-                  <FileText className="h-3.5 w-3.5 text-[var(--foreground-secondary)]" strokeWidth={1.6} />
-                  Sample Case B (PDF)
+                  <FileText
+                    className="h-3.5 w-3.5 text-[var(--foreground-secondary)]"
+                    strokeWidth={1.6}
+                  />
+                  Sample Case B
                 </Button>
                 <Button
                   type="button"
@@ -411,9 +445,9 @@ function UploadScreenContent() {
           ) : (
             <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-[15px] font-semibold text-[var(--foreground)]">
+                <h2 className="text-[15px] font-semibold text-[var(--surface-ink)]">
                   Front photo of electricity bill
-                </h3>
+                </h2>
                 <span className="font-mono text-xs text-[var(--foreground-muted)]">
                   {bill ? "Ready" : "Required"}
                 </span>
@@ -423,40 +457,40 @@ function UploadScreenContent() {
           )}
         </div>
 
-        {/* Right: Bill (in Mode A) + Privacy & Next Action Card */}
-        <div className="space-y-6 lg:col-span-5">
+        {/* Right rail */}
+        <div data-gsap="hero" className="space-y-6 lg:col-span-5">
           {mode === "solar_audit" ? (
             <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-[15px] font-semibold text-[var(--foreground)]">
-                  Electricity bill (recommended)
-                </h3>
+                <h2 className="text-[15px] font-semibold text-[var(--surface-ink)]">
+                  Electricity bill
+                </h2>
                 <span className="font-mono text-xs text-[var(--foreground-muted)]">
-                  {bill ? "Added" : "Optional"}
+                  {bill ? "Added" : "Recommended"}
                 </span>
               </div>
               {renderBillDropzone()}
             </section>
           ) : null}
 
-          {/* Honest Privacy Notice */}
-          <aside className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-[13px] leading-relaxed text-amber-950">
-            <div className="flex items-center gap-2 font-semibold">
-              <ShieldAlert className="h-4 w-4 text-[#a16207]" strokeWidth={1.7} />
-              Cover personal details first
+          <aside className="rounded-2xl border border-amber-200 bg-[var(--status-amber-bg)] p-5 text-[13px] leading-relaxed text-[#5c3603]">
+            <div className="flex items-center gap-2 font-semibold text-[#5c3603]">
+              <ShieldAlert className="h-4 w-4 text-[var(--status-amber)]" strokeWidth={1.7} />
+              <span>Cover personal details first</span>
             </div>
-            <p className="mt-2 text-amber-900/90">
-              Nothing is stored on our server, but uploaded images are sent to Google Gemini to be
-              read. On the free tier, Google may use submitted content to improve its service. Crop
-              or cover names, addresses, and account numbers — or use manual entry instead.
+            <p className="mt-2">
+              Nothing is stored on our server, but uploaded images go to Google Gemini to be read.
+              On the free tier, Google may review submitted images. Crop or cover your name,
+              address, and account number, or enter numbers manually.
             </p>
           </aside>
 
-          {/* Proceed Panel */}
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <p className="text-xs text-[var(--foreground-muted)]">Next step</p>
-            <p className="mt-1 text-sm font-medium text-[var(--foreground)]">
-              Review extracted fields beside verbatim document quotes before any math runs.
+            <p className="text-[14px] font-medium text-[var(--surface-ink)]">
+              Review extracted fields next
+            </p>
+            <p className="mt-1 text-[13px] leading-relaxed text-[var(--foreground-secondary)]">
+              Every number is paired with its verbatim quote snippet before any check runs.
             </p>
             <Button
               type="button"
@@ -465,13 +499,13 @@ function UploadScreenContent() {
               onClick={() => push("/confirm")}
               className="mt-4 w-full"
             >
-              Review and confirm specs
+              Continue to confirm
               <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
             </Button>
           </div>
         </div>
       </div>
-    </div>
+    </GsapPageScope>
   );
 
   function renderBillDropzone() {
@@ -493,14 +527,31 @@ function UploadScreenContent() {
           type="button"
           disabled={busy}
           onClick={() => billInputRef.current?.click()}
-          className="mt-4 flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--background)] px-5 py-7 text-center transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/50 disabled:opacity-50"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragTarget("bill");
+          }}
+          onDragLeave={() => setDragTarget(null)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragTarget(null);
+            const file = e.dataTransfer.files?.[0];
+            if (file) void handleBillFile(file);
+          }}
+          className={`mt-4 flex w-full flex-col items-center justify-center rounded-xl border border-dashed px-5 py-8 text-center transition-colors duration-150 disabled:opacity-50 ${
+            dragTarget === "bill"
+              ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+              : "border-[var(--border-strong)] bg-[var(--background)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/50"
+          }`}
         >
-          <ReceiptText className="h-5 w-5 text-[var(--foreground-secondary)]" strokeWidth={1.6} />
-          <span className="mt-2.5 text-sm font-medium text-[var(--foreground)]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-secondary)]">
+            <ReceiptText className="h-4 w-4" strokeWidth={1.65} />
+          </span>
+          <span className="mt-2.5 text-[14px] font-medium text-[var(--surface-ink)]">
             {bill ? "Replace bill photo or PDF" : "Upload bill photo or PDF"}
           </span>
           <span className="mt-1 text-xs text-[var(--foreground-muted)]">
-            Include the 12-month unit history table
+            Keep the 12-month unit history table visible
           </span>
         </button>
 
@@ -509,12 +560,14 @@ function UploadScreenContent() {
             <div className="flex min-w-0 items-center gap-3">
               <CheckCircle2
                 className={`h-4 w-4 shrink-0 ${
-                  bill.extractionError ? "text-[#a16207]" : "text-[#157347]"
+                  bill.extractionError
+                    ? "text-[var(--status-amber)]"
+                    : "text-[var(--status-solid)]"
                 }`}
                 strokeWidth={1.8}
               />
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-[var(--foreground)]">
+                <p className="truncate text-[14px] font-medium text-[var(--surface-ink)]">
                   {bill.sourceName}
                 </p>
                 <p className="font-mono text-xs text-[var(--foreground-muted)] tabular-nums">
@@ -526,7 +579,7 @@ function UploadScreenContent() {
               type="button"
               aria-label="Remove bill"
               onClick={() => setBill(null)}
-              className="rounded-lg p-1.5 text-[var(--foreground-muted)] hover:bg-[var(--surface)] hover:text-[#b42318]"
+              className="rounded-lg p-1.5 text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--status-red)]"
             >
               <Trash2 className="h-4 w-4" strokeWidth={1.6} />
             </button>
@@ -548,7 +601,10 @@ function UploadScreenContent() {
               )
             }
           >
-            <ReceiptText className="h-3.5 w-3.5 text-[var(--foreground-secondary)]" strokeWidth={1.6} />
+            <ReceiptText
+              className="h-3.5 w-3.5 text-[var(--foreground-secondary)]"
+              strokeWidth={1.6}
+            />
             Sample Case C (194 units)
           </Button>
           <Button
@@ -572,7 +628,7 @@ function UploadScreenContent() {
 export default function UploadPage() {
   return (
     <Suspense
-      fallback={<p className="text-sm text-[var(--foreground-muted)]">Loading upload workspace…</p>}
+      fallback={<p className="text-sm text-[var(--foreground-muted)]">Loading upload workspace</p>}
     >
       <UploadScreenContent />
     </Suspense>

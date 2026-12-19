@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { ScribbleLink, useScribbleRouter } from "@/components/scribble-transition";
+import { ScrollProgressRail } from "@/components/gsap-motion";
 import { useAuditStore } from "@/lib/audit-store";
 import { Button } from "@/components/ui/button";
 
@@ -69,7 +70,7 @@ const REFERENCE_NAV: NavItem[] = [
     match: (p) => p === "/rates",
   },
   {
-    label: "Audit Rules (R1–R9)",
+    label: "Audit Rules",
     shortLabel: "Rules",
     href: "/rules",
     icon: BookOpen,
@@ -84,7 +85,7 @@ const MOBILE_TABS: NavItem[] = [
   REFERENCE_NAV[0],
 ];
 
-function getPageMeta(pathname: string): { title: string; subtitle: string } {
+function getPageTitle(pathname: string): { title: string; subtitle: string } {
   switch (pathname) {
     case "/":
       return {
@@ -94,22 +95,22 @@ function getPageMeta(pathname: string): { title: string; subtitle: string } {
     case "/upload":
       return {
         title: "Upload documents",
-        subtitle: "Quotes converted on-device · images read via Gemini",
+        subtitle: "Quotes converted on-device · images read by Gemini",
       };
     case "/confirm":
       return {
-        title: "Confirm extracted specs",
-        subtitle: "Human review gate before deterministic rules run",
+        title: "Confirm specs",
+        subtitle: "Verify extracted figures before deterministic rules run",
       };
     case "/rates":
       return {
         title: "2026 Rates & Yields",
-        subtitle: "Sourced NEPRA tariffs, PVGIS yields & public price bands",
+        subtitle: "NEPRA slabs, NAEPP export credit & PVGIS city yields",
       };
     case "/rules":
       return {
-        title: "Audit Rules (R1–R9)",
-        subtitle: "Exact deterministic checks powering every report",
+        title: "Audit Rules",
+        subtitle: "Deterministic checks R1 through R9",
       };
     default:
       return {
@@ -126,7 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const docsCount = quotes.length + (bill ? 1 : 0);
-  const pageMeta = getPageMeta(pathname);
+  const pageMeta = getPageTitle(pathname);
 
   const handleNavClick = (item: NavItem) => {
     setDrawerOpen(false);
@@ -135,42 +136,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const renderNavSection = (title: string, items: NavItem[]) => (
-    <div className="space-y-1">
-      <p className="px-3 pb-1 text-[11px] font-medium text-[var(--foreground-muted)]">
+    <div>
+      <p className="px-3 pb-2 text-[12px] font-medium text-[var(--foreground-muted)]">
         {title}
       </p>
-      {items.map((item) => {
-        const active = item.match(pathname, mode);
-        const Icon = item.icon;
-        return (
-          <ScribbleLink
-            key={item.href}
-            href={item.href}
-            onClick={() => handleNavClick(item)}
-            className={`flex h-9 items-center justify-between rounded-[8px] px-3 text-[13.5px] font-medium transition-colors ${
-              active
-                ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                : "text-[var(--foreground-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Icon className="h-[16px] w-[16px] shrink-0" strokeWidth={1.7} />
-              <span>{item.label}</span>
-            </span>
-            {item.badge === "docs" && docsCount > 0 ? (
-              <span
-                className={`rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
-                  active
-                    ? "bg-[var(--accent)] text-white"
-                    : "bg-[var(--surface-subtle)] text-[var(--foreground-secondary)]"
-                }`}
-              >
-                {docsCount}
+      <div className="space-y-0.5">
+        {items.map((item) => {
+          const active = item.match(pathname, mode);
+          const Icon = item.icon;
+          return (
+            <ScribbleLink
+              key={item.href}
+              href={item.href}
+              onClick={() => handleNavClick(item)}
+              aria-current={active ? "page" : undefined}
+              className={`flex h-9 items-center justify-between rounded-[8px] px-3 text-[13.5px] font-medium transition-colors duration-150 ${
+                active
+                  ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                  : "text-[var(--foreground-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Icon
+                  className={`h-[16px] w-[16px] shrink-0 ${
+                    active ? "text-[var(--accent)]" : "text-[var(--foreground-muted)]"
+                  }`}
+                  strokeWidth={active ? 1.85 : 1.55}
+                />
+                <span>{item.label}</span>
               </span>
-            ) : null}
-          </ScribbleLink>
-        );
-      })}
+              {item.badge === "docs" && docsCount > 0 ? (
+                <span className="font-mono text-[11px] font-medium text-[var(--foreground-secondary)] tabular-nums">
+                  {docsCount}
+                </span>
+              ) : null}
+            </ScribbleLink>
+          );
+        })}
+      </div>
     </div>
   );
 
@@ -182,15 +185,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ScribbleLink
             href="/"
             aria-label="Wattmark home"
-            className="flex items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="flex items-center rounded transition-opacity hover:opacity-85"
           >
             <Image
               src="/wattmark-logo.png"
               alt="Wattmark"
-              width={148}
-              height={33}
+              width={142}
+              height={32}
               priority
-              className="h-[30px] w-auto object-contain"
+              className="h-[28px] w-auto object-contain"
             />
           </ScribbleLink>
         </div>
@@ -203,17 +206,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {renderNavSection("Reference", REFERENCE_NAV)}
         </nav>
 
-        <div className="border-t border-[var(--border)] p-4">
-          <div className="rounded-[10px] bg-[var(--surface-subtle)] p-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-[var(--foreground)]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#157347]" strokeWidth={1.8} />
-              No signup · No DB
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--foreground-muted)]">
-              Nothing stored on our server. Images sent to read go to Google Gemini; crop PII
-              first.
-            </p>
+        <div className="border-t border-[var(--border)] px-4 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[var(--foreground)]">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--status-solid)]" strokeWidth={1.7} />
+            <span>No signup, no server storage</span>
           </div>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--foreground-muted)]">
+            Images sent to be read go to Google Gemini. Cover personal details first.
+          </p>
           {docsCount > 0 ? (
             <button
               type="button"
@@ -221,7 +221,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 resetSession();
                 push("/");
               }}
-              className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-[8px] border border-[var(--border)] text-xs font-medium text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]"
+              className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-[8px] border border-[var(--border-strong)] text-[12px] font-medium text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
               Clear session ({docsCount})
@@ -237,15 +237,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setDrawerOpen(false)}
-            className="absolute inset-0 bg-slate-950/35 backdrop-blur-[1px]"
+            className="absolute inset-0 bg-[#081b3a]/35 backdrop-blur-[2px]"
           />
-          <aside className="relative flex h-full w-[272px] max-w-[82vw] flex-col border-r border-[var(--border)] bg-[var(--surface)] shadow-xl">
+          <aside className="relative flex h-full w-[272px] max-w-[82vw] flex-col border-r border-[var(--border)] bg-[var(--surface)] shadow-[0_12px_40px_rgba(8,27,58,0.16)]">
             <div className="flex h-14 items-center justify-between border-b border-[var(--border)] px-4">
               <Image
                 src="/wattmark-logo.png"
                 alt="Wattmark"
-                width={128}
-                height={28}
+                width={122}
+                height={27}
                 className="h-6 w-auto object-contain"
               />
               <button
@@ -261,7 +261,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {renderNavSection("Workspace", WORKSPACE_NAV)}
               {renderNavSection("Reference", REFERENCE_NAV)}
             </nav>
-            <div className="border-t border-[var(--border)] p-4 text-[11px] leading-relaxed text-[var(--foreground-muted)]">
+            <div className="border-t border-[var(--border)] p-4 text-[12px] leading-relaxed text-[var(--foreground-muted)]">
               No name, no phone number, no installer calls. Nothing stored on our server.
             </div>
           </aside>
@@ -270,7 +270,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Column */}
       <div className="flex min-h-screen flex-1 flex-col lg:pl-[248px]">
-        {/* Sticky Topbar */}
+        {/* Sticky Topbar with GSAP Scroll Progress Rail */}
         <header className="sticky top-0 z-20 flex h-14 lg:h-16 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 lg:px-8 backdrop-blur">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -279,43 +279,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setDrawerOpen(true)}
               className="rounded-lg p-1.5 text-[var(--foreground-secondary)] hover:bg-[var(--surface-subtle)] lg:hidden"
             >
-              <Menu className="h-5 w-5" strokeWidth={1.7} />
+              <Menu className="h-5 w-5" strokeWidth={1.65} />
             </button>
 
             <ScribbleLink href="/" className="shrink-0 lg:hidden">
               <Image
                 src="/wattmark-logo.png"
                 alt="Wattmark"
-                width={118}
-                height={26}
+                width={114}
+                height={25}
                 priority
-                className="h-[23px] w-auto object-contain"
+                className="h-[22px] w-auto object-contain"
               />
             </ScribbleLink>
 
             <div className="hidden min-w-0 lg:block">
-              <h1 className="truncate text-[15px] font-medium text-[var(--foreground)]">
+              <p className="truncate text-[14px] font-medium text-[var(--foreground)]">
                 {pageMeta.title}
-              </h1>
-              <p className="truncate text-xs text-[var(--foreground-muted)]">
+              </p>
+              <p className="truncate text-[12px] text-[var(--foreground-muted)]">
                 {pageMeta.subtitle}
               </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-3">
             {docsCount > 0 ? (
               <ScribbleLink
                 href="/confirm"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--background)] px-2.5 py-1 font-mono text-xs text-[var(--foreground-secondary)] tabular-nums hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="hidden sm:inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--foreground-secondary)] hover:text-[var(--accent)]"
               >
-                {quotes.length > 0 ? `${quotes.length} quote${quotes.length > 1 ? "s" : ""}` : null}
-                {quotes.length > 0 && bill ? " · " : null}
-                {bill ? "Bill" : null}
+                <span className="h-2 w-2 rounded-full bg-[var(--status-solid)]" />
+                <span className="tabular-nums">
+                  {quotes.length > 0 ? `${quotes.length} quote${quotes.length > 1 ? "s" : ""}` : ""}
+                  {quotes.length > 0 && bill ? ", " : ""}
+                  {bill ? "bill loaded" : ""}
+                </span>
               </ScribbleLink>
             ) : (
-              <span className="hidden sm:inline font-mono text-xs text-[var(--foreground-muted)] tabular-nums">
-                Data as of 13 Dec 2026
+              <span className="hidden sm:inline text-[12px] text-[var(--foreground-muted)]">
+                Rules verified 13 Dec 2026
               </span>
             )}
 
@@ -327,13 +330,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 push("/upload?mode=solar_audit");
               }}
             >
-              New audit
+              Start audit
             </Button>
           </div>
+
+          <ScrollProgressRail />
         </header>
 
         {/* Page Content */}
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 pb-24 lg:px-8 lg:py-8 lg:pb-12">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 pb-24 lg:px-8 lg:py-8 lg:pb-14">
           {children}
         </main>
       </div>
@@ -351,11 +356,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               onClick={() => handleNavClick(item)}
+              aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
                 active ? "text-[var(--accent)]" : "text-[var(--foreground-muted)]"
               }`}
             >
-              <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2 : 1.6} />
+              <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 1.95 : 1.55} />
               <span>{item.shortLabel}</span>
             </ScribbleLink>
           );
