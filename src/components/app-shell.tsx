@@ -282,7 +282,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ) : null}
 
       {/* Main Column */}
-      <div className="flex min-h-screen flex-1 flex-col lg:pl-[248px]">
+      <div className="flex min-h-screen flex-1 flex-col lg:pl-[248px] print:pl-0">
         {/* Sticky Topbar with GSAP Scroll Progress Rail */}
         <header className="sticky top-0 z-20 flex h-14 lg:h-16 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 lg:px-8 backdrop-blur">
           <div className="flex min-w-0 items-center gap-3">

@@ -4,9 +4,12 @@ import React, { useMemo, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
+  Check,
   CheckCircle2,
+  Copy,
   FileSearch,
   HelpCircle,
+  Printer,
   ShieldAlert,
 } from "lucide-react";
 import { GsapPageScope } from "@/components/gsap-motion";
@@ -16,11 +19,13 @@ import { CliffHistoryChart } from "@/components/report/cliff-history-chart";
 import { BoqBreakdownCard } from "@/components/report/boq-breakdown";
 import { BatteryValueCard } from "@/components/report/battery-value-card";
 import { MultiQuoteShowdown } from "@/components/report/multi-quote-showdown";
+import { NegotiationCard } from "@/components/report/negotiation-card";
 import { useScribbleRouter } from "@/components/scribble-transition";
 import { useAuditStore } from "@/lib/audit-store";
 import {
   auditQuote,
   billDraftToHistory,
+  buildCliffShareMessage,
   compareQuotes,
   evaluateCliff,
   quoteDraftToSpec,
@@ -115,9 +120,27 @@ export default function ReportPage() {
   }, [billHistory]);
 
   const [selectedQuoteId, setSelectedQuoteId] = useState<string>("");
+  const [cliffCopied, setCliffCopied] = useState(false);
 
   const activeAudit =
     audits.find((a) => a.quoteId === selectedQuoteId) ?? audits[0] ?? null;
+
+  const handleCopyCliff = async () => {
+    if (!cliff) return;
+    const text = buildCliffShareMessage(cliff);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCliffCopied(true);
+    window.setTimeout(() => setCliffCopied(false), 2200);
+  };
 
   // Empty state with instant one-click demo loaders
   if (quotes.length === 0 && !bill) {
@@ -175,11 +198,28 @@ export default function ReportPage() {
               </p>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={() => push("/confirm")}>
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <Button type="button" size="sm" onClick={() => void handleCopyCliff()}>
+              {cliffCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" strokeWidth={1.7} />
+                  Copy summary
+                </>
+              )}
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => window.print()}>
+              <Printer className="h-3.5 w-3.5" strokeWidth={1.7} />
+              Print
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => push("/confirm")}>
               Edit bill
             </Button>
-            <Button type="button" variant="ghost" onClick={loadInstantQuotesComparison}>
+            <Button type="button" variant="ghost" size="sm" onClick={loadInstantQuotesComparison}>
               Try solar audit
             </Button>
           </div>
@@ -524,6 +564,11 @@ export default function ReportPage() {
           ))}
         </ul>
       </section>
+
+      {/* Negotiation Card + Plain-language summary (Phase 4) */}
+      <div data-gsap="reveal">
+        <NegotiationCard key={activeAudit.quoteId} findings={activeAudit} />
+      </div>
 
       {/* Explicit Assumptions & Honest Disclaimer */}
       <aside
