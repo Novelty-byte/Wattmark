@@ -7,6 +7,14 @@ import {
   createEmptyFields,
   createEmptyMonthlyUnits,
 } from "@/lib/audit-draft";
+import {
+  DEFAULT_REALITY_ANSWERS,
+  buildSampleCaseAQuote,
+  buildSampleCaseBQuote,
+  buildSampleCaseCBill,
+  buildSampleLahoreBill,
+} from "@/lib/sample-presets";
+import type { RealityAnswers } from "@/core/types";
 
 export type AppMode = "solar_audit" | "cliff_shield";
 
@@ -20,6 +28,10 @@ interface AuditStoreValue {
   bill: BillDraft | null;
   setBill: (bill: BillDraft | null) => void;
   updateBill: (updater: (prev: BillDraft) => BillDraft) => void;
+  realityAnswers: RealityAnswers;
+  setRealityAnswers: (updater: Partial<RealityAnswers>) => void;
+  loadInstantQuotesComparison: () => void;
+  loadInstantCaseCBill: () => void;
   resetSession: () => void;
 }
 
@@ -53,6 +65,9 @@ export function AuditStoreProvider({ children }: { children: React.ReactNode }) 
   const [mode, setMode] = useState<AppMode>("solar_audit");
   const [quotes, setQuotes] = useState<QuoteDraft[]>([]);
   const [bill, setBill] = useState<BillDraft | null>(null);
+  const [realityAnswers, setRealityAnswersState] = useState<RealityAnswers>(
+    DEFAULT_REALITY_ANSWERS,
+  );
 
   const addOrReplaceQuote = useCallback((quote: QuoteDraft) => {
     setQuotes((prev) => {
@@ -82,9 +97,32 @@ export function AuditStoreProvider({ children }: { children: React.ReactNode }) 
     setBill((prev) => (prev ? updater(prev) : updater(createManualBillDraft())));
   }, []);
 
+  const setRealityAnswers = useCallback((updater: Partial<RealityAnswers>) => {
+    setRealityAnswersState((prev) => ({ ...prev, ...updater }));
+  }, []);
+
+  const loadInstantQuotesComparison = useCallback(() => {
+    setMode("solar_audit");
+    setQuotes([buildSampleCaseAQuote(), buildSampleCaseBQuote()]);
+    setBill(buildSampleLahoreBill());
+    setRealityAnswersState(DEFAULT_REALITY_ANSWERS);
+  }, []);
+
+  const loadInstantCaseCBill = useCallback(() => {
+    setMode("cliff_shield");
+    setBill(buildSampleCaseCBill());
+    setRealityAnswersState({
+      occupancy: "mixed",
+      dailyOutageHours: 1,
+      meterType: "protected",
+      cityId: "lahore",
+    });
+  }, []);
+
   const resetSession = useCallback(() => {
     setQuotes([]);
     setBill(null);
+    setRealityAnswersState(DEFAULT_REALITY_ANSWERS);
   }, []);
 
   return (
@@ -99,6 +137,10 @@ export function AuditStoreProvider({ children }: { children: React.ReactNode }) 
         bill,
         setBill,
         updateBill,
+        realityAnswers,
+        setRealityAnswers,
+        loadInstantQuotesComparison,
+        loadInstantCaseCBill,
         resetSession,
       }}
     >

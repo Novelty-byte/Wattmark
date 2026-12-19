@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   BookOpen,
   ClipboardCheck,
   Database,
@@ -59,6 +60,13 @@ const WORKSPACE_NAV: NavItem[] = [
     match: (p) => p === "/confirm",
     badge: "docs",
   },
+  {
+    label: "Audit Report",
+    shortLabel: "Report",
+    href: "/report",
+    icon: BarChart3,
+    match: (p) => p === "/report",
+  },
 ];
 
 const REFERENCE_NAV: NavItem[] = [
@@ -101,6 +109,11 @@ function getPageTitle(pathname: string): { title: string; subtitle: string } {
       return {
         title: "Confirm specs",
         subtitle: "Verify extracted figures before deterministic rules run",
+      };
+    case "/report":
+      return {
+        title: "Audit Report",
+        subtitle: "Deterministic R1–R9 findings, payback curve & cliff analysis",
       };
     case "/rates":
       return {

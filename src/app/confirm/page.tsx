@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, FileSearch } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  FileSearch,
+} from "lucide-react";
 import { GsapPageScope } from "@/components/gsap-motion";
 import { StepProgress } from "@/components/step-progress";
 import { useScribbleRouter } from "@/components/scribble-transition";
@@ -9,11 +16,12 @@ import { useAuditStore } from "@/lib/audit-store";
 import {
   BILL_FIELDS,
   QUOTE_FIELD_GROUPS,
-  type BillDraft,
   type FieldMeta,
   type QuoteDraft,
 } from "@/lib/audit-draft";
 import type { ExtractFieldName } from "@/lib/extract-schema";
+import type { MeterType, OccupancyProfile } from "@/core/types";
+import { cityYields } from "@/core/data";
 import { Button } from "@/components/ui/button";
 
 function PreviewViewer({ urls, label }: { urls: string[]; label: string }) {
@@ -22,9 +30,9 @@ function PreviewViewer({ urls, label }: { urls: string[]; label: string }) {
     return (
       <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] p-6 text-center">
         <FileSearch className="h-6 w-6 text-[var(--foreground-muted)]" strokeWidth={1.5} />
-        <p className="mt-2 text-sm font-medium text-[var(--surface-ink)]">Manual entry</p>
+        <p className="mt-2 text-sm font-medium text-[var(--surface-ink)]">Manual / preset entry</p>
         <p className="mt-1 text-xs text-[var(--foreground-muted)]">
-          No document image attached to this record.
+          No uploaded document image attached to this record.
         </p>
       </div>
     );
@@ -142,13 +150,56 @@ function FieldInputRow({
   );
 }
 
+const OCCUPANCY_OPTIONS: Array<{
+  value: OccupancyProfile;
+  title: string;
+  desc: string;
+}> = [
+  {
+    value: "daytime_high",
+    title: "Daytime heavy (9–5)",
+    desc: "~60% of electricity used in sunlight",
+  },
+  {
+    value: "mixed",
+    title: "Mixed schedule",
+    desc: "~40% daytime, balanced evening use",
+  },
+  {
+    value: "evening_only",
+    title: "Mostly evenings",
+    desc: "~30% daytime, home empty 9 AM–4 PM",
+  },
+];
+
+const OUTAGE_OPTIONS: Array<{ value: number; label: string }> = [
+  { value: 0, label: "0 hrs (rare)" },
+  { value: 2, label: "1–3 hrs / day" },
+  { value: 4, label: "4+ hrs / day" },
+];
+
+const METER_OPTIONS: Array<{ value: MeterType; label: string }> = [
+  { value: "three_tou", label: "Three-phase Time-of-Use (≥ 5 kW)" },
+  { value: "single_non_tou", label: "Single-phase non-ToU (< 5 kW)" },
+  { value: "protected", label: "Protected domestic (≤ 200 units)" },
+  { value: "unknown", label: "Not sure" },
+];
+
 export default function ConfirmPage() {
   const { push, transition } = useScribbleRouter();
-  const { mode, quotes, updateQuote, bill, updateBill } = useAuditStore();
+  const {
+    mode,
+    quotes,
+    updateQuote,
+    bill,
+    updateBill,
+    realityAnswers,
+    setRealityAnswers,
+  } = useAuditStore();
   const [activeTab, setActiveTab] = useState<string>(() =>
     mode === "cliff_shield" || quotes.length === 0 ? "bill" : quotes[0].id,
   );
-  const [confirmedSummary, setConfirmedSummary] = useState(false);
+  const [showQuestions, setShowQuestions] = useState(false);
 
   const activeQuote: QuoteDraft | undefined = quotes.find((q) => q.id === activeTab);
   const showBill = activeTab === "bill" || !activeQuote;
@@ -193,16 +244,18 @@ export default function ConfirmPage() {
     });
   };
 
-  const handleConfirmAll = () => {
-    transition(() => {
-      for (const q of quotes) {
-        updateQuote(q.id, (prev) => ({ ...prev, confirmed: true }));
-      }
-      if (bill) {
-        updateBill((prev) => ({ ...prev, confirmed: true }));
-      }
-      setConfirmedSummary(true);
-    });
+  const handleConfirmSpecs = () => {
+    for (const q of quotes) {
+      updateQuote(q.id, (prev) => ({ ...prev, confirmed: true }));
+    }
+    if (bill) {
+      updateBill((prev) => ({ ...prev, confirmed: true }));
+    }
+    if (mode === "cliff_shield" || quotes.length === 0) {
+      push("/report");
+      return;
+    }
+    transition(() => setShowQuestions(true));
   };
 
   if (quotes.length === 0 && !bill) {
@@ -227,12 +280,12 @@ export default function ConfirmPage() {
     );
   }
 
-  if (confirmedSummary) {
-    const confirmedBill: BillDraft | null = bill;
+  // 3 Reality Questions screen (Mode A) before launching the deterministic Audit Report
+  if (showQuestions) {
     return (
-      <GsapPageScope className="space-y-6">
+      <GsapPageScope className="mx-auto max-w-2xl space-y-6">
         <div data-gsap="hero" className="space-y-3 border-b border-[var(--border)] pb-6">
-          <StepProgress current={3} />
+          <StepProgress current={2} />
           <div className="flex items-start gap-3">
             <CheckCircle2
               className="mt-1 h-5 w-5 shrink-0 text-[var(--status-solid)]"
@@ -240,67 +293,140 @@ export default function ConfirmPage() {
             />
             <div>
               <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.022em] text-[var(--surface-ink)]">
-                Specs confirmed in memory
+                Three quick reality questions
               </h1>
               <p className="mt-1 text-[14px] text-[var(--foreground-secondary)]">
-                These verified inputs are locked for the Phase 2 deterministic rule engine (R1–R9).
-                Nothing is stored on any server.
+                Your specs are confirmed. Answer these so R3, R4, and R6 match how your household
+                actually uses power.
               </p>
             </div>
           </div>
         </div>
 
-        <div data-gsap="hero" className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-          <ul className="divide-y divide-[var(--border)]">
-            {quotes.map((q) => (
-              <li key={q.id} className="flex flex-col gap-1 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-[15px] font-semibold text-[var(--surface-ink)]">
-                    {q.label} — {q.fields.system_type.value || "unspecified"}
+        {/* Q1: Daytime occupancy */}
+        <section
+          data-gsap="hero"
+          className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+        >
+          <h2 className="text-[15px] font-semibold text-[var(--surface-ink)]">
+            1. When is your home or shop most occupied?
+          </h2>
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+            {OCCUPANCY_OPTIONS.map((opt) => {
+              const selected = realityAnswers.occupancy === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setRealityAnswers({ occupancy: opt.value })}
+                  className={`rounded-xl border p-3.5 text-left transition-colors ${
+                    selected
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--surface-ink)]"
+                      : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground-secondary)] hover:bg-[var(--background)]"
+                  }`}
+                >
+                  <p className="text-[13px] font-semibold text-[var(--surface-ink)]">
+                    {opt.title}
                   </p>
-                  <p className="mt-0.5 text-[13px] text-[var(--foreground-secondary)] tabular-nums">
-                    {q.fields.panel_count.value || "—"} × {q.fields.panel_watts.value || "—"} W ·{" "}
-                    {q.fields.inverter_kw.value || "—"} kW inverter · Load{" "}
-                    {q.fields.sanctioned_load_kw.value || "—"} kW
+                  <p className="mt-1 text-xs leading-snug text-[var(--foreground-muted)]">
+                    {opt.desc}
                   </p>
-                </div>
-                <p className="font-mono text-[15px] font-medium text-[var(--surface-ink)] tabular-nums">
-                  Rs {q.fields.total_price_pkr.value || "—"}
-                </p>
-              </li>
-            ))}
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-            {confirmedBill ? (
-              <li className="flex flex-col gap-1 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-[15px] font-semibold text-[var(--surface-ink)]">
-                    {confirmedBill.fields.disco.value || "Electricity bill"}
-                  </p>
-                  <p className="mt-0.5 text-[13px] text-[var(--foreground-secondary)] tabular-nums">
-                    {confirmedBill.fields.protected_status.value || "—"} · Load{" "}
-                    {confirmedBill.fields.sanctioned_load_kw.value || "—"} kW ·{" "}
-                    {confirmedBill.monthlyUnits.filter((m) => m.units.trim() !== "").length}{" "}
-                    months recorded
-                  </p>
-                </div>
-                <p className="font-mono text-[15px] font-medium text-[var(--surface-ink)] tabular-nums">
-                  {confirmedBill.fields.current_units.value || "—"} kWh
-                </p>
-              </li>
-            ) : null}
-          </ul>
-        </div>
+        {/* Q2: Daily outage hours */}
+        <section
+          data-gsap="hero"
+          className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+        >
+          <h2 className="text-[15px] font-semibold text-[var(--surface-ink)]">
+            2. Average daily load-shedding or outages?
+          </h2>
+          <div className="mt-4 grid grid-cols-3 gap-2.5">
+            {OUTAGE_OPTIONS.map((opt) => {
+              const selected = realityAnswers.dailyOutageHours === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setRealityAnswers({ dailyOutageHours: opt.value })}
+                  className={`rounded-xl border px-3 py-3 text-center text-[13px] font-medium transition-colors ${
+                    selected
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                      : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground-secondary)] hover:bg-[var(--background)]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-        <div data-gsap="hero" className="flex flex-wrap gap-3">
+        {/* Q3: City + Meter type */}
+        <section
+          data-gsap="hero"
+          className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-2 sm:p-6"
+        >
+          <div>
+            <label
+              htmlFor="city-select"
+              className="text-[14px] font-semibold text-[var(--surface-ink)]"
+            >
+              3. City (PVGIS solar yield)
+            </label>
+            <select
+              id="city-select"
+              value={realityAnswers.cityId}
+              onChange={(e) => setRealityAnswers({ cityId: e.target.value })}
+              className="mt-2 h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[14px] text-[var(--surface-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            >
+              {cityYields.cities.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.annualKwhPerKwp} kWh/kWp)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="meter-select"
+              className="text-[14px] font-semibold text-[var(--surface-ink)]"
+            >
+              Current meter type
+            </label>
+            <select
+              id="meter-select"
+              value={realityAnswers.meterType}
+              onChange={(e) =>
+                setRealityAnswers({ meterType: e.target.value as MeterType })
+              }
+              className="mt-2 h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[14px] text-[var(--surface-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            >
+              {METER_OPTIONS.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </section>
+
+        <div data-gsap="hero" className="flex flex-wrap items-center justify-between gap-3">
           <Button
             type="button"
             variant="secondary"
-            onClick={() => transition(() => setConfirmedSummary(false))}
+            onClick={() => transition(() => setShowQuestions(false))}
           >
-            Edit specs
+            Back to specs
           </Button>
-          <Button type="button" variant="ghost" onClick={() => push("/upload")}>
-            Back to upload
+          <Button type="button" size="lg" onClick={() => push("/report")}>
+            Run Audit Report
+            <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
           </Button>
         </div>
       </GsapPageScope>
@@ -330,8 +456,11 @@ export default function ConfirmPage() {
           <Button type="button" variant="secondary" onClick={() => push("/upload")}>
             Back
           </Button>
-          <Button type="button" onClick={handleConfirmAll}>
-            Confirm specs
+          <Button type="button" onClick={handleConfirmSpecs}>
+            {mode === "cliff_shield" || quotes.length === 0
+              ? "Confirm & view Cliff Report"
+              : "Confirm specs"}
+            <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
           </Button>
         </div>
       </div>

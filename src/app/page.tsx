@@ -82,7 +82,13 @@ const WORKFLOW_STEPS = [
 
 export default function HomePage() {
   const { push } = useScribbleRouter();
-  const { setMode, quotes, bill } = useAuditStore();
+  const {
+    setMode,
+    quotes,
+    bill,
+    loadInstantQuotesComparison,
+    loadInstantCaseCBill,
+  } = useAuditStore();
   const docsLoaded = quotes.length + (bill ? 1 : 0);
 
   const openMode = (nextMode: "solar_audit" | "cliff_shield", sample?: string) => {
@@ -189,12 +195,37 @@ export default function HomePage() {
             </p>
           </div>
           <ScribbleLink
-            href="/rules"
+            href="/report"
             className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent)] hover:underline"
           >
-            Inspect R1–R9 rules
+            Open instant report demo
             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
           </ScribbleLink>
+        </div>
+
+        <div className="mb-4 flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              loadInstantQuotesComparison();
+              push("/report");
+            }}
+          >
+            Try sample quotes (A vs. B report)
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              loadInstantCaseCBill();
+              push("/report");
+            }}
+          >
+            Try sample bill (Case C cliff report)
+          </Button>
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
