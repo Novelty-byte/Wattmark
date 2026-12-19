@@ -1,0 +1,141 @@
+{
+  "id": "k-electric-a1r-nov-2026-98-units",
+  "description": "Real K-Electric residential bill, protected consumer, 98 units. First real-world test case for the bill maths and for Mode B (200-unit cliff).",
+  "source": "Supplied by the project owner on 2026-12-13. Name, address, account, contract, consumer, meter and invoice numbers, CNIC/NTN and barcodes were deliberately left out; only billing figures are kept.",
+  "utility": "K-Electric",
+  "tariff": "A1-R",
+  "billMonth": "2026-11",
+  "issueDate": "2026-11-18",
+  "dueDate": "2026-12-02",
+  "billChargeMode": "NORM",
+  "monthsBilled": 1,
+  "inputs": {
+    "sanctionedLoadKw": 1,
+    "unitsThisMonth": 98,
+    "fcaMonth": "2026-09",
+    "fcaUnits": 119,
+    "history13Months": [
+      {
+        "month": "2025-11",
+        "units": 92
+      },
+      {
+        "month": "2025-12",
+        "units": 63
+      },
+      {
+        "month": "2026-01",
+        "units": 68
+      },
+      {
+        "month": "2026-02",
+        "units": 68
+      },
+      {
+        "month": "2026-03",
+        "units": 82
+      },
+      {
+        "month": "2026-04",
+        "units": 103
+      },
+      {
+        "month": "2026-05",
+        "units": 173
+      },
+      {
+        "month": "2026-06",
+        "units": 159
+      },
+      {
+        "month": "2026-07",
+        "units": 141
+      },
+      {
+        "month": "2026-08",
+        "units": 157
+      },
+      {
+        "month": "2026-09",
+        "units": 119
+      },
+      {
+        "month": "2026-10",
+        "units": 131
+      },
+      {
+        "month": "2026-11",
+        "units": 98
+      }
+    ],
+    "statusPrintedOnBill": "Protected"
+  },
+  "printedLines": [
+    {
+      "id": "fixed",
+      "label": "Fixed Charges",
+      "units": 1,
+      "ratePkr": 200.0,
+      "amountPkr": 200.0,
+      "note": "units column = sanctioned load in kW"
+    },
+    {
+      "id": "variable_up_to_100_protected",
+      "label": "Variable Upto 100 Units (Protected)",
+      "units": 98,
+      "ratePkr": 10.54,
+      "amountPkr": 1032.92
+    },
+    {
+      "id": "qta",
+      "label": "Uniform Quarterly Adjustment",
+      "units": 98,
+      "ratePkr": 0.5194,
+      "amountPkr": 50.9
+    },
+    {
+      "id": "fca_sep_2026",
+      "label": "FCA :Sep-26",
+      "units": 119,
+      "ratePkr": 2.3673,
+      "amountPkr": 281.71,
+      "note": "billed on September's units, not this month's"
+    },
+    {
+      "id": "phl_surcharge",
+      "label": "Additional Surcharge (PHL)",
+      "units": 98,
+      "ratePkr": 0.43,
+      "amountPkr": 42.14
+    }
+  ],
+  "printedTotals": {
+    "electricityCharges": 1607.67,
+    "electricityDutyPkr": 21.12,
+    "salesTaxPkr": 293.18,
+    "taxesAndDuties": 314.3,
+    "currentMonthCharges": 1921.97,
+    "previousDuesPkr": -0.13,
+    "payableWithinDueDatePkr": 1922,
+    "latePaymentSurcharge5PercentPkr": 80.38,
+    "latePaymentSurcharge10PercentPkr": 160.77
+  },
+  "formulaThatReproducesIt": "See tariffs.json billFormulaKElectricA1R. duty = 1.5% x (charges - fixed); sales tax = 18% x (charges + duty); late surcharge = 5% / 10% of electricity charges; payable is rounded to the rupee.",
+  "tolerancePkr": 0.01,
+  "expectedR8": {
+    "eligible": true,
+    "reason": "sanctioned load 1 kW is under 5 kW",
+    "status": "protected",
+    "headroomUnitsThisMonth": 102,
+    "maxUnitsInPrevious6Months": 173,
+    "monthsOver200InHistory": 0,
+    "lifeline": false,
+    "lifelineReason": "12-month maximum (173) is above 100 units"
+  },
+  "notCovered": [
+    "Protected units 101-200 (the second tier)",
+    "Unprotected billing",
+    "Net billing",
+    "Ex-WAPDA DISCO bill layout"
+  ]
+}

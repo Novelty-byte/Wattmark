@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import keNovFixture from "../../../seed-data/fixtures/k-electric-a1r-nov-2026-98-units.json";
+import keNovFixture from "@/core/fixtures/k-electric-a1r-nov-2026-98-units.json";
 import tariffs from "@/data/tariffs.json";
 import {
   auditQuote,
