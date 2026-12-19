@@ -1,0 +1,254 @@
+{
+  "status": "FILLED_FROM_PUBLIC_PRICE_LISTS_LOW_TO_MEDIUM_CONFIDENCE_NEEDS_REAL_QUOTE_CHECK",
+  "_instructions": "Drafted from public retailer/installer pages read on 2026-12-13. Per-watt figures are PKR per DC watt of PANEL capacity, installed, EXCLUDING battery. Treat as rough bands, not quotes. Pick the size band from the quote's DC kW. Where a BOQ item has both min/max and perKw fields, use perKw x dcKw when dcKw is known. Replace with 2-3 real WhatsApp quotes when you have them. Retail price lists are marketing material; the widest uncertainty is the green meter (see green_meter_fee).",
+  "sourceUrl": "see sourcesChecked: each entry has its own URL and what it was used for",
+  "effectiveFrom": "2026-12-13 (retail prices as listed on that date; they move week to week)",
+  "verifiedBy": "Claude (web research; not human-verified)",
+  "verifiedOn": "2026-12-13",
+  "lastChecked": "2026-12-13",
+  "sourcesChecked": [
+    {
+      "url": "https://solarpanelprices.pk/",
+      "used": "panel rates 4-12 Dec 2026"
+    },
+    {
+      "url": "https://solarpricepakistan.com.pk/",
+      "used": "panel rates 13 Dec 2026"
+    },
+    {
+      "url": "https://solarrate.pk/solar-system-price/10kw",
+      "used": "10 kW installed Rs 785,791-1,231,326, Dec 2026"
+    },
+    {
+      "url": "https://www.solarcitizen.com.pk/solar-panel-price-pakistan-today/",
+      "used": "10 kW on-grid Rs 10-13 lakh, 10 kW hybrid + 15 kWh Rs 18-24 lakh, Dec 2026"
+    },
+    {
+      "url": "https://oespak.com/10kw-solar-system-price-in-pakistan/",
+      "used": "10 kW on-grid Rs 850,000-945,000 incl. green meter and approval, Jul 2026"
+    },
+    {
+      "url": "https://snmsolutions.pk/solar-system-price-in-pakistan-2026/",
+      "used": "10 kW on-grid from Rs 850,000"
+    },
+    {
+      "url": "https://www.solarcalculator.com.pk/",
+      "used": "3-10 kW price ranges (higher end of market)"
+    },
+    {
+      "url": "https://solar.saigal.us/solar-packages-pakistan.html",
+      "used": "installed hybrid packages (Faisalabad), earthing included"
+    },
+    {
+      "url": "https://www.voltonsolar.com/packages",
+      "used": "installed hybrid packages (Karachi)"
+    },
+    {
+      "url": "https://roshanex.pk/eve-5-12kwh-51-2v-wall-mounted-lithium-battery/",
+      "used": "5.12 kWh battery Rs 225,000 (12 Dec 2026)"
+    },
+    {
+      "url": "https://smartsolar.pk/product-category/solar-batteries/",
+      "used": "5 kWh batteries Rs 212k-270k"
+    },
+    {
+      "url": "https://solarpanelprices.pk/product-tag/5-kw/",
+      "used": "48V 100Ah batteries Rs 212k-325k"
+    },
+    {
+      "url": "https://www.cncelectric.pk/collections/dc-spd",
+      "used": "DC SPD prices"
+    },
+    {
+      "url": "https://www.cncelectric.pk/collections/solar-breaker",
+      "used": "DC breaker, isolator, combiner prices"
+    },
+    {
+      "url": "https://alladin.pk/collections/spds",
+      "used": "AC SPD (CHINT 2P) Rs 6,000-6,999"
+    },
+    {
+      "url": "https://smartwatt.pk/product/tomzn-ac-spd-4p-3phase-surge-protection-device-tov1-c/",
+      "used": "3-phase AC SPD Rs 4,000-4,500"
+    },
+    {
+      "url": "https://solplustech.pk/product-category/solar-protection/",
+      "used": "AC SPD 275V from Rs 1,400"
+    },
+    {
+      "url": "https://www.daraz.pk/tag/dc-breaker-for-solar-63a/",
+      "used": "DC breaker 63A Rs 1,495-1,799"
+    },
+    {
+      "url": "https://solarshop.pk/product-tag/combiner-box-solar-connector-dc-fuse-dc-spd-dc-circuit-breaker-solar-inverter-dc-isolating-switch/",
+      "used": "32 A 1000 V DC breaker Rs 5,800"
+    },
+    {
+      "url": "https://paksolarinsights.pk/blog/solar-structure-price-pakistan",
+      "used": "structure Rs 3,500-5,500 per panel standard, Rs 7,500-14,000 elevated"
+    },
+    {
+      "url": "https://saonix.com/solar-mounting-structure-price-pakistan/",
+      "used": "structure Rs 8,000-14,000/kW standard galvanised, Rs 18,000+/kW elevated (Sep 2026)"
+    },
+    {
+      "url": "https://solarpricepak.com/solar-panel-mounting-structure-pakistan-types-costs/",
+      "used": "elevated frame Rs 15,000-28,000/kW"
+    },
+    {
+      "url": "https://paksolarinsights.pk/blog/solar-earthing-grounding-pakistan-guide",
+      "used": "chemical earthing pit Rs 18,000-28,000"
+    },
+    {
+      "url": "https://solarpricepak.com/solar-system-earthing-lightning-protection-pakistan/",
+      "used": "traditional earth pit Rs 8,000-20,000"
+    },
+    {
+      "url": "https://solarpakistanguide.com/green-meter-price-demand-notice-cost-pakistan/",
+      "used": "green meter all-in Rs 120,000-165,000 (3-phase); disagrees with IESCO guide"
+    },
+    {
+      "url": "https://www.solarcitizen.com.pk/iesco-net-metering-guide-islamabad/",
+      "used": "IESCO fee Rs 15,000-20,000 plus meter Rs 8,000-18,000 (installer page, partly describes the old process)"
+    },
+    {
+      "url": "https://iesco.com.pk/lump-sum-charges",
+      "used": "official IESCO new-connection lump sums: single-phase Rs 8,500-11,500, three-phase Rs 36,500-50,000 (not a bidirectional-meter price)"
+    }
+  ],
+  "referencePanelOnlyPkrPerWatt": {
+    "tier1_n_type": {
+      "low": 37,
+      "high": 48
+    },
+    "p_type": {
+      "low": null,
+      "high": null,
+      "confidence": "NO_RELIABLE_SOURCE",
+      "note": "P-type (PERC) panels have largely disappeared from December 2026 shop lists. The only P-type price seen was an undated trading-group post (Rs 26-34.50/W) that also listed TOPCon, so it is not used."
+    },
+    "note": "Retail panel-only rates, 4-13 Dec 2026 (Jinko 37, Trina/Canadian 40, Risen 43, mainstream 585 W TOPCon 38.75-45, premium dealers up to 48-52). Not an installed price. R6 should treat a P-type quote as 'older technology' unless the itemised panel price is clearly below N-type retail."
+  },
+  "systemCostPkrPerWattExBattery": {
+    "on_grid": {
+      "low": 80,
+      "high": 125,
+      "confidence": "MEDIUM-LOW",
+      "basis": "Overall band across sizes, Dec 2026 lists. See bySize for the band to use.",
+      "bySize": {
+        "up_to_7_kw_dc": {
+          "low": 105,
+          "high": 155,
+          "confidence": "LOW",
+          "basis": "solarcalculator.com.pk 3/5/7 kW ranges work out to Rs 128-154/W; a July 2025 page showed Rs 143-156/W for 5 kW. Small systems cost more per watt. Few Dec 2026 small-system price lists found."
+        },
+        "above_7_kw_dc": {
+          "low": 80,
+          "high": 125,
+          "confidence": "MEDIUM-LOW",
+          "basis": "10 kW (10.5 kW DC): solarrate.pk Rs 786k-1.23M = Rs 75-117/W; solarcitizen Rs 10-13 lakh = Rs 95-124/W; oespak Rs 850-945k incl. meter = Rs 81-90/W; snmsolutions from Rs 850k. solarcalculator.com.pk Rs 1.29-1.54M (Rs 123-147/W) is the premium outlier."
+        }
+      }
+    },
+    "hybrid": {
+      "low": 80,
+      "high": 150,
+      "confidence": "MEDIUM-LOW",
+      "basis": "Overall band across sizes, ex-battery. See bySize for the band to use. Battery cost was backed out at Rs 35-52k per kWh, which is the weakest step.",
+      "bySize": {
+        "up_to_8_kw_dc": {
+          "low": 105,
+          "high": 150,
+          "confidence": "MEDIUM-LOW",
+          "basis": "Installed hybrid packages: Volton 5.8 kW ~Rs 116/W, 3.9 kW Rs 109-129/W; Saigal 3.9 kW ~Rs 119/W; premium inverter brands (GoodWe 8 kW, Inverex 6.6 kW) Rs 138-144/W."
+        },
+        "above_8_kw_dc": {
+          "low": 80,
+          "high": 140,
+          "confidence": "MEDIUM-LOW",
+          "basis": "Saigal 7.8 kW ~Rs 89/W; Volton 10.3 kW Rs 81-87/W; premium brands (Inverex 10 kW) ~Rs 144/W. Saigal's 11.7 kW packages ignored as inconsistent."
+        }
+      }
+    },
+    "rangeUse": "R2 flags a quote more than 15% above 'high' or more than 20% below 'low' of the size band that matches its DC kW."
+  },
+  "lithiumBatteryPkrPerKwh": {
+    "low": 44000,
+    "high": 54000,
+    "premiumBrandHigh": 68000,
+    "confidence": "MEDIUM",
+    "basis": "5 kWh-class LiFePO4: EVE 5.12 kWh Rs 225,000 (~44k/kWh), Ziewnic 48V 100Ah Rs 212,000 (~44k), Soluna 5 kWh Rs 245,000 (~49k), 5 kWh Rs 260-270k (~52-54k). Exide 48V 100Ah Rs 325,000 (~68k) is a brand premium. Large 16 kWh packs work out lower (~34-38k). Dec 2026 solarpakistanguide lists 48V 100Ah at Rs 310-350k (Rs 61-68k/kWh), so premium-brand prices are common.",
+    "recommendation": "Use the midpoint (49,000) when subtracting battery cost for R2, so a quote with a premium battery is not penalised twice."
+  },
+  "missingBoqEstimatedAddOnPkr": {
+    "earthing_pits": {
+      "label": "Dedicated AC/DC/Lightning Earthing (3 pits)",
+      "min": 24000,
+      "max": 84000,
+      "confidence": "MEDIUM",
+      "basis": "3 pits x Rs 8,000 (traditional) to Rs 28,000 (chemical bore). Per-pit ranges from two Pakistani guides."
+    },
+    "dc_spd": {
+      "label": "DC Surge Protection Device (SPD)",
+      "min": 2000,
+      "max": 10000,
+      "confidence": "MEDIUM",
+      "basis": "1000 V 2P cartridge Rs 1,150-4,800 per unit; 1500 V 3-pole Rs 8,600-9,700. A two-string system may need two units. Labour not included."
+    },
+    "ac_spd": {
+      "label": "AC Surge Protection Device (SPD)",
+      "min": 3000,
+      "max": 10000,
+      "confidence": "MEDIUM",
+      "basis": "Single-phase 275 V from Rs 1,400-2,430; CHINT 2P Rs 6,000-6,999; three-phase 4-pole Rs 3,800-7,000. A premium 4-pole at Rs 14,000 is treated as an outlier. Small labour allowance included."
+    },
+    "dc_breakers_fuses": {
+      "label": "DC Breakers, Isolators & Fuses",
+      "min": 8000,
+      "max": 40000,
+      "confidence": "LOW",
+      "basis": "DC breaker 63 A Rs 1,495-2,000; 32 A 1000 V Rs 5,800; DC isolator ~Rs 8,500; string fuse Rs 180-500; 4-string fuse combiner Rs 38,500. A typical 2-string home needs breakers, an isolator and fuses (about Rs 12-25k); 3-4 strings reach the top."
+    },
+    "structure_spec": {
+      "label": "Hot-Dip Galvanized / Elevated Structure (not priced or not specified)",
+      "min": 40000,
+      "max": 180000,
+      "perKwMin": 8000,
+      "perKwMax": 18000,
+      "confidence": "LOW",
+      "basis": "Standard galvanised rooftop structure Rs 8,000-14,000/kW (saonix, Sep 2026); elevated Rs 15,000-28,000/kW (solarpricepak) and Rs 7,500-14,000 per panel (paksolarinsights). Flat min/max = 5 kW x perKwMin to 10 kW x perKwMax. Prefer perKw x dcKw."
+    },
+    "green_meter_fee": {
+      "label": "DISCO bidirectional ('green') meter, demand notice and application costs",
+      "min": 25000,
+      "max": 120000,
+      "absoluteMax": 165000,
+      "confidence": "LOW",
+      "basis": "Sources disagree widely. IESCO installer guide: application/inspection Rs 15-20k plus meter Rs 8-12k (single-phase) or 12-18k (three-phase), about Rs 23-38k. solarpakistanguide.com: meter hardware Rs 65-85k + DISCO demand notice Rs 15-28k + consultant Rs 35-50k = Rs 120-165k all-in for three-phase up to 20 kW. Official IESCO new-connection lump sums are Rs 8,500-11,500 single-phase and Rs 36,500-50,000 three-phase. That guide also says capacity may be 1.5x sanctioned load, which contradicts Reg 3(2), so treat its table cautiously. Replace with one real DISCO demand notice.",
+      "nepraConcurrenceFee": {
+        "pkrPerKw": 1000,
+        "appliesAboveKw": 25,
+        "note": "No NEPRA concurrence or fee for systems of 25 kW or below since S.R.O. 1330(I)/2026 (6 Aug 2026). Do not add it to household quotes."
+      }
+    }
+  },
+  "typicalMissingAddOnTotalPkr": {
+    "allSixMissingMin": 102000,
+    "allSixMissingMax": 444000,
+    "note": "Sum of the six item ranges above for a 5-10 kW home. Use for sanity checks only."
+  },
+  "sampleCaseChecks": {
+    "caseA_10kw_ongrid": {
+      "pkrPerWatt": 105.7,
+      "band": "on_grid above_7_kw_dc 80-125",
+      "r2": "inside band, so R2 looks solid; flags come from R3-R6"
+    },
+    "caseB_6kw_hybrid": {
+      "pkrPerWattExBattery_at_44k": 154.1,
+      "at_49k": 149.9,
+      "at_54k": 145.6,
+      "band": "hybrid up_to_8_kw_dc 105-150, red-flag threshold 172.5",
+      "r2": "looks solid: Rs 145.6-154.1/W ex-battery across the 44k-54k battery benchmarks (149.9 at the 49k midpoint), at the top edge of the 105-150 band and well under the 172.5 red-flag line."
+    }
+  }
+}

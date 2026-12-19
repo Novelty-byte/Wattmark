@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
-import { SiteHeader } from "@/components/site-header";
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, FileSearch } from "lucide-react";
 import { useScribbleRouter } from "@/components/scribble-transition";
 import { useAuditStore } from "@/lib/audit-store";
 import {
@@ -15,14 +14,25 @@ import {
 import type { ExtractFieldName } from "@/lib/extract-schema";
 import { Button } from "@/components/ui/button";
 
-function PreviewStrip({ urls, label }: { urls: string[]; label: string }) {
+function PreviewViewer({ urls, label }: { urls: string[]; label: string }) {
   const [pageIdx, setPageIdx] = useState(0);
-  if (urls.length === 0) return null;
+  if (urls.length === 0) {
+    return (
+      <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] p-6 text-center">
+        <FileSearch className="h-6 w-6 text-[var(--foreground-muted)]" strokeWidth={1.5} />
+        <p className="mt-2 text-sm font-medium text-[var(--foreground)]">Manual entry mode</p>
+        <p className="mt-1 text-xs text-[var(--foreground-muted)]">
+          No document image attached for this record.
+        </p>
+      </div>
+    );
+  }
+
   const clamped = Math.min(pageIdx, urls.length - 1);
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
-      <div className="flex items-center justify-between pb-2">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:sticky lg:top-24">
+      <div className="flex items-center justify-between gap-2 pb-3">
         <span className="truncate text-xs font-medium text-[var(--foreground-secondary)]">
           {label}
         </span>
@@ -56,7 +66,7 @@ function PreviewStrip({ urls, label }: { urls: string[]; label: string }) {
       <img
         src={urls[clamped]}
         alt={`${label} page ${clamped + 1}`}
-        className="max-h-72 w-full rounded-lg border border-[var(--border)] bg-white object-contain"
+        className="max-h-[70vh] w-full rounded-xl border border-[var(--border)] bg-white object-contain"
       />
     </div>
   );
@@ -94,7 +104,7 @@ function FieldInputRow({
             Check
           </span>
         ) : meta.found ? (
-          <span className="font-mono text-[11px] text-[#157347]">Verified read</span>
+          <span className="font-mono text-[11px] text-[#157347]">Read</span>
         ) : null}
       </div>
 
@@ -112,7 +122,7 @@ function FieldInputRow({
         </select>
       ) : (
         <input
-          type={kind === "number" ? "text" : "text"}
+          type="text"
           inputMode={kind === "number" ? "decimal" : "text"}
           value={meta.value}
           placeholder={placeholder}
@@ -123,7 +133,7 @@ function FieldInputRow({
 
       {meta.quote ? (
         <p className="rounded bg-[var(--surface-subtle)] px-2 py-1 font-mono text-[11px] leading-snug text-[var(--foreground-secondary)]">
-          From doc: &ldquo;{meta.quote}&rdquo;
+          &ldquo;{meta.quote}&rdquo;
         </p>
       ) : null}
     </div>
@@ -195,73 +205,77 @@ export default function ConfirmPage() {
 
   if (quotes.length === 0 && !bill) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 py-7">
-        <SiteHeader rightLabel="Step 2 of 3" />
-        <section className="mt-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-          <h1 className="text-lg font-medium text-[var(--foreground)]">Nothing to confirm yet</h1>
-          <p className="mt-2 text-sm text-[var(--foreground-secondary)]">
-            Upload a quote PDF, an electricity bill photo, or load a sample document first.
-          </p>
-          <Button type="button" onClick={() => push("/upload")} className="mt-5 w-full">
-            Go to upload
-          </Button>
-        </section>
-      </main>
+      <div className="wm-enter mx-auto max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+        <h2 className="text-lg font-semibold text-[#04245c]">No documents loaded yet</h2>
+        <p className="mt-2 text-sm text-[var(--foreground-secondary)]">
+          Upload a solar quote PDF, a DISCO or K-Electric bill photo, or load a synthetic sample
+          case to start reviewing extracted fields.
+        </p>
+        <Button type="button" onClick={() => push("/upload")} className="mt-5">
+          Go to Upload
+        </Button>
+      </div>
     );
   }
 
   if (confirmedSummary) {
     const confirmedBill: BillDraft | null = bill;
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 py-7">
-        <SiteHeader rightLabel="Confirmed" />
-        <section className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50/70 p-5">
+      <div className="wm-enter space-y-6">
+        <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#157347]" strokeWidth={1.7} />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#157347]" strokeWidth={1.8} />
             <div>
-              <h1 className="text-lg font-medium text-[var(--foreground)]">Specs confirmed</h1>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--foreground-secondary)]">
-                Your confirmed inputs are locked in browser memory. Next, the deterministic rule
-                engine (R1–R9) will run on these values — never on raw AI guesses.
+              <h2 className="text-lg font-semibold text-[var(--foreground)]">
+                Specs locked in memory
+              </h2>
+              <p className="mt-1 text-sm text-[var(--foreground-secondary)]">
+                These confirmed values are ready for the Phase 2 deterministic rule engine (R1–R9).
+                Nothing is stored on any server.
               </p>
             </div>
           </div>
         </section>
 
-        <div className="mt-5 space-y-3">
+        <div className="grid gap-4 md:grid-cols-2">
           {quotes.map((q) => (
             <div
               key={q.id}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
             >
-              <p className="font-medium text-[var(--foreground)]">
+              <p className="text-[15px] font-semibold text-[var(--foreground)]">
                 {q.label} · {q.fields.system_type.value || "unspecified"}
               </p>
-              <p className="mt-1 font-mono text-xs text-[var(--foreground-secondary)] tabular-nums">
-                Price: Rs {q.fields.total_price_pkr.value || "—"} · Panels:{" "}
-                {q.fields.panel_count.value || "—"} × {q.fields.panel_watts.value || "—"} W ·
-                Inverter: {q.fields.inverter_kw.value || "—"} kW · Load:{" "}
+              <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--foreground-secondary)] tabular-nums">
+                Price: Rs {q.fields.total_price_pkr.value || "—"}
+                <br />
+                Array: {q.fields.panel_count.value || "—"} × {q.fields.panel_watts.value || "—"} W
+                <br />
+                Inverter: {q.fields.inverter_kw.value || "—"} kW · Sanctioned load:{" "}
                 {q.fields.sanctioned_load_kw.value || "—"} kW
               </p>
             </div>
           ))}
 
           {confirmedBill ? (
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm">
-              <p className="font-medium text-[var(--foreground)]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <p className="text-[15px] font-semibold text-[var(--foreground)]">
                 Bill · {confirmedBill.fields.disco.value || "Electricity bill"}
               </p>
-              <p className="mt-1 font-mono text-xs text-[var(--foreground-secondary)] tabular-nums">
-                Status: {confirmedBill.fields.protected_status.value || "—"} · Units:{" "}
-                {confirmedBill.fields.current_units.value || "—"} · Load:{" "}
-                {confirmedBill.fields.sanctioned_load_kw.value || "—"} kW · History:{" "}
-                {confirmedBill.monthlyUnits.filter((m) => m.units.trim() !== "").length} mo
+              <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--foreground-secondary)] tabular-nums">
+                Status: {confirmedBill.fields.protected_status.value || "—"}
+                <br />
+                Current units: {confirmedBill.fields.current_units.value || "—"} kWh · Load:{" "}
+                {confirmedBill.fields.sanctioned_load_kw.value || "—"} kW
+                <br />
+                History: {confirmedBill.monthlyUnits.filter((m) => m.units.trim() !== "").length}{" "}
+                months recorded
               </p>
             </div>
           ) : null}
         </div>
 
-        <div className="mt-6 grid gap-2.5">
+        <div className="flex flex-wrap gap-3">
           <Button
             type="button"
             variant="secondary"
@@ -270,43 +284,49 @@ export default function ConfirmPage() {
             Edit confirmed specs
           </Button>
           <Button type="button" variant="ghost" onClick={() => push("/upload")}>
-            Back to upload
+            Back to Upload
           </Button>
         </div>
-
-        <p className="mt-auto border-t border-[var(--border)] pt-4 font-mono text-xs text-[var(--foreground-muted)]">
-          Phase 1 complete · Phase 2–3 adds R1–R9 math, payback chart &amp; 200-unit cliff report
-        </p>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 py-7 pb-28">
-      <SiteHeader rightLabel="Step 2 of 3" />
+    <div className="wm-enter space-y-6">
+      {/* Header row + confirm button */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="font-mono text-xs font-medium text-[var(--accent)]">Step 2 of 3</p>
+          <h2 className="mt-1 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-[#04245c]">
+            Confirm extracted specs
+          </h2>
+          <p className="mt-1 text-sm text-[var(--foreground-secondary)]">
+            Amber fields are missing, unclear, or low-confidence. Fix anything before rules run.
+          </p>
+        </div>
 
-      <div className="mt-6">
-        <h1 className="text-[24px] leading-tight font-medium tracking-[-0.02em] text-[var(--foreground)]">
-          Confirm what was read
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--foreground-secondary)]">
-          Amber fields are missing, unclear, or low-confidence. Fix anything that looks wrong
-          before continuing.
-        </p>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="secondary" onClick={() => push("/upload")}>
+            Back
+          </Button>
+          <Button type="button" onClick={handleConfirmAll}>
+            Confirm specs
+          </Button>
+        </div>
       </div>
 
-      {/* Tabs when multiple documents exist */}
+      {/* Document Tabs */}
       {quotes.length > 0 && (quotes.length > 1 || bill) ? (
-        <div className="mt-5 flex gap-1.5 overflow-x-auto pb-1">
+        <div className="flex flex-wrap gap-2">
           {quotes.map((q) => (
             <button
               key={q.id}
               type="button"
               onClick={() => setActiveTab(q.id)}
-              className={`shrink-0 rounded-[8px] border px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`rounded-[8px] border px-3.5 py-2 text-[13px] font-medium transition-colors ${
                 activeTab === q.id
                   ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground-secondary)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground-secondary)] hover:border-[var(--border-strong)]"
               }`}
             >
               {q.label}
@@ -316,10 +336,10 @@ export default function ConfirmPage() {
             <button
               type="button"
               onClick={() => setActiveTab("bill")}
-              className={`shrink-0 rounded-[8px] border px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`rounded-[8px] border px-3.5 py-2 text-[13px] font-medium transition-colors ${
                 showBill
                   ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground-secondary)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground-secondary)] hover:border-[var(--border-strong)]"
               }`}
             >
               Electricity bill
@@ -328,115 +348,107 @@ export default function ConfirmPage() {
         </div>
       ) : null}
 
-      {/* Quote Confirm Form */}
+      {/* Split-Screen Audit Desk on Desktop */}
       {activeQuote && !showBill ? (
-        <div className="mt-5 space-y-5">
-          {activeQuote.extractionError ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900">
-              {activeQuote.extractionError}
-            </div>
-          ) : null}
-
-          <PreviewStrip urls={activeQuote.previewUrls} label={activeQuote.sourceName} />
-
-          {QUOTE_FIELD_GROUPS.map((group) => (
-            <section
-              key={group.title}
-              className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
-            >
-              <h2 className="text-sm font-medium text-[var(--foreground)]">{group.title}</h2>
-              {group.fields.map((field) => (
-                <FieldInputRow
-                  key={field.name}
-                  label={field.label}
-                  meta={activeQuote.fields[field.name]}
-                  kind={field.kind}
-                  placeholder={field.placeholder}
-                  options={field.options}
-                  onChange={(value) => setQuoteField(activeQuote.id, field.name, value)}
-                />
-              ))}
-            </section>
-          ))}
-        </div>
-      ) : null}
-
-      {/* Bill Confirm Form */}
-      {showBill && bill ? (
-        <div className="mt-5 space-y-5">
-          {bill.extractionError ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900">
-              {bill.extractionError}
-            </div>
-          ) : null}
-
-          <PreviewStrip urls={bill.previewUrls} label={bill.sourceName} />
-
-          <section className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <h2 className="text-sm font-medium text-[var(--foreground)]">Bill details</h2>
-            {BILL_FIELDS.map((field) => (
-              <FieldInputRow
-                key={field.name}
-                label={field.label}
-                meta={bill.fields[field.name]}
-                kind={field.kind}
-                placeholder={field.placeholder}
-                options={field.options}
-                onChange={(value) => setBillField(field.name, value)}
-              />
-            ))}
-          </section>
-
-          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-[var(--foreground)]">
-                12-month unit history
-              </h2>
-              <span className="font-mono text-xs text-[var(--foreground-muted)]">kWh</span>
-            </div>
-            {bill.fields.monthly_units_history.quote ? (
-              <p className="mt-2 rounded bg-[var(--surface-subtle)] px-2 py-1 font-mono text-[11px] leading-snug text-[var(--foreground-secondary)]">
-                From doc: &ldquo;{bill.fields.monthly_units_history.quote.slice(0, 140)}&rdquo;
-              </p>
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <PreviewViewer urls={activeQuote.previewUrls} label={activeQuote.sourceName} />
+          </div>
+          <div className="space-y-5 lg:col-span-7">
+            {activeQuote.extractionError ? (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                {activeQuote.extractionError}
+              </div>
             ) : null}
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {bill.monthlyUnits.map((entry, idx) => (
-                <label
-                  key={`${entry.month}-${idx}`}
-                  className="flex flex-col gap-1 text-[11px] text-[var(--foreground-muted)]"
-                >
-                  <span className="truncate font-mono">{entry.month}</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={entry.units}
-                    placeholder="—"
-                    onChange={(e) => setMonthlyUnit(idx, e.target.value)}
-                    className="h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-2 text-sm text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                  />
-                </label>
-              ))}
-            </div>
-          </section>
+            {QUOTE_FIELD_GROUPS.map((group) => (
+              <section
+                key={group.title}
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+              >
+                <h3 className="mb-4 text-sm font-semibold text-[var(--foreground)]">
+                  {group.title}
+                </h3>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {group.fields.map((field) => (
+                    <FieldInputRow
+                      key={field.name}
+                      label={field.label}
+                      meta={activeQuote.fields[field.name]}
+                      kind={field.kind}
+                      placeholder={field.placeholder}
+                      options={field.options}
+                      onChange={(value) => setQuoteField(activeQuote.id, field.name, value)}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
         </div>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-[var(--border)] bg-[var(--background)]/95 px-5 py-3 backdrop-blur">
-        <div className="mx-auto flex max-w-md gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            size="lg"
-            onClick={() => push("/upload")}
-            className="shrink-0"
-          >
-            Back
-          </Button>
-          <Button type="button" size="lg" onClick={handleConfirmAll} className="flex-1">
-            Confirm specs
-          </Button>
+      {showBill && bill ? (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <PreviewViewer urls={bill.previewUrls} label={bill.sourceName} />
+          </div>
+          <div className="space-y-5 lg:col-span-7">
+            {bill.extractionError ? (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                {bill.extractionError}
+              </div>
+            ) : null}
+            <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <h3 className="mb-4 text-sm font-semibold text-[var(--foreground)]">Bill details</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {BILL_FIELDS.map((field) => (
+                  <FieldInputRow
+                    key={field.name}
+                    label={field.label}
+                    meta={bill.fields[field.name]}
+                    kind={field.kind}
+                    placeholder={field.placeholder}
+                    options={field.options}
+                    onChange={(value) => setBillField(field.name, value)}
+                  />
+                ))}
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-[var(--foreground)]">
+                  12-month unit history
+                </h3>
+                <span className="font-mono text-xs text-[var(--foreground-muted)]">kWh</span>
+              </div>
+              {bill.fields.monthly_units_history.quote ? (
+                <p className="mt-2 rounded bg-[var(--surface-subtle)] px-2.5 py-1.5 font-mono text-[11px] leading-snug text-[var(--foreground-secondary)]">
+                  &ldquo;{bill.fields.monthly_units_history.quote.slice(0, 180)}&rdquo;
+                </p>
+              ) : null}
+              <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                {bill.monthlyUnits.map((entry, idx) => (
+                  <label
+                    key={`${entry.month}-${idx}`}
+                    className="flex flex-col gap-1 text-[11px] text-[var(--foreground-muted)]"
+                  >
+                    <span className="truncate font-mono">{entry.month}</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={entry.units}
+                      placeholder="—"
+                      onChange={(e) => setMonthlyUnit(idx, e.target.value)}
+                      className="h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 text-sm text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                    />
+                  </label>
+                ))}
+              </div>
+            </section>
+          </div>
         </div>
-      </div>
-    </main>
+      ) : null}
+    </div>
   );
 }

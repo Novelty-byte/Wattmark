@@ -1,0 +1,363 @@
+{
+  "status": "VERIFIED_AGAINST_NEPRA_AND_TWO_REAL_K_ELECTRIC_BILLS_NEEDS_UNPROTECTED_AND_DISCO",
+  "_instructions": "Rates re-read on 2026-12-13 from NEPRA's own decision (TRF-100, 11-02-2026, S.R.O. 279(I)/2026) and matched to IESCO's tariff guide: every slab and fixed charge below agrees. Export rate (NAEPP Rs 8.13/kWh, CY2026) is confirmed in NEPRA's 7 Jan 2026 power-purchase-price decision. Rates are BASE rates; monthly FCA/FFCA, quarterly QTA, GST, electricity duty and TV fee are NOT included. The slab billing model, the adjustments in force and the tax rates are weaker (secondary sources) and are flagged individually. Compare one real protected bill and one real unprotected bill against the worked examples before the demo.",
+  "effectiveFrom": "2026-02-12",
+  "asOf": "2026-12-13",
+  "sourceUrl": "https://nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2026/TRF-100%20XWDISCOS%20AND%20KE%20RATIONALIZATION%20OF%20TARIFF%2011-02-2026%202935-57.pdf",
+  "otherSources": [
+    "https://iesco.com.pk/tariff-guide",
+    "https://nepra.org.pk/Legislation/3-Reg/3.35%20NEPRA%20%20Prosumer%20Regulations%202026/NEPRA%20Prosumer%20Regulations%20(SRO%20251(I)2026)%2009-02-26.PDF",
+    "https://nepra.org.pk/Legislation/3-Reg/3.35%20NEPRA%20%20Prosumer%20Regulations%202026/SRO%201330(I)-2026%20Dated%2006-08-2026.pdf",
+    "https://nepra.org.pk/tariff/Tariff/DISCOs/Rebasing%20Decisions/TRF-100%20CPPAG%20FOR%20APPROVAL%20OF%20POWER%20PURCHASE%20PRICE%20FORECAST%2007-01-2026%20437-76.PDF",
+    "https://www.ebillpakistan.pk/electricity-tariff",
+    "https://www.ebillpakistan.pk/blog/unit-slabs-fuel-price-adjustment-taxes-explained",
+    "https://tribune.com.pk/story/2644988/power-consumers-get-another-nepra-jolt",
+    "https://www.dawn.com/news/2040378",
+    "https://propakistani.pk/2026/05/07/pakistan-to-end-200-unit-power-subsidy-scheme-on-imf-demand/",
+    "https://www.dawn.com/news/2050328"
+  ],
+  "verifiedBy": "Claude (read from NEPRA PDFs, cross-checked against IESCO and secondary explainers; not human-verified)",
+  "verifiedOn": "2026-12-13",
+  "prosumerNetBilling": {
+    "regulationName": "NEPRA (Prosumer) Regulations, 2026 (S.R.O. 251(I)/2026)",
+    "effectiveDate": "2026-02-09",
+    "nappExportRatePkrPerKwh": 8.13,
+    "exportRateName": "National Average Energy Purchase Price (NAEPP)",
+    "exportRateStatus": "CONFIRMED_PRIMARY_SOURCE",
+    "exportRateSource": "NEPRA decision on CPPA-G power purchase price forecast, 07-01-2026 (TRF-100), para 36: NAPPP Rs 25.32/kWh and NAEPP Rs 8.13/kWh for CY 2026. Reconfirmed in NEPRA's Q3 CY2026 quarterly adjustment as reported by The Express Tribune on 11 Dec 2026.",
+    "exportRateValidFor": "CY2026. NEPRA sets a new figure each year and may revise it mid-agreement (Reg 14(3)). No CY2027 figure was found on 2026-12-13: re-check NEPRA before the demo.",
+    "importBilling": "kWh supplied by the licensee are billed at the applicable consumer tariff (Reg 14(1)(a)). kWh supplied by the prosumer are credited at NAEPP (Reg 14(1)(b)). A net credit rolls to the next cycle or is paid quarterly (Reg 14(2)).",
+    "agreementTermYears": 5,
+    "maxFacilityKw": 1000,
+    "capacityRule": "Facility capacity must not exceed the sanctioned load of the premises (Reg 3(2)); NEPRA may revise this by notification.",
+    "transformerRule": "Licensee must not entertain applications once DG on a distribution transformer reaches 80% of its rating (Reg 3(5) proviso).",
+    "loadFlowStudyFromKw": 250,
+    "concurrence": {
+      "feePkrPerKw": 1000,
+      "feeNote": "Schedule IV: Rs 1,000/kW 'or as may be notified'. Does NOT apply to facilities of 25 kW or below.",
+      "exemptionAtOrBelowKw": 25,
+      "exemptionSource": "S.R.O. 1330(I)/2026 (6 Aug 2026), amending Reg 4(1): facilities of 25 kW or below need no NEPRA concurrence; the licensee grants approval. Read directly from NEPRA's PDF."
+    },
+    "interconnectionCosts": "Meters and interconnection are paid by the prosumer through the licensee's connection-charge estimate (Reg 3(9)-(10)); metering must measure both directions (one bidirectional meter or two meters). Amount is not published by NEPRA, see market_bands.json green_meter_fee.",
+    "legacyAgreements": "Agreements signed before 9 Feb 2026 keep the old (NAPPP-based) rate until they expire; renewals move to NAEPP (Reg 21 proviso). A later amendment (S.R.O. 547(I)/2026, 2 Apr 2026, from a secondary summary) ends that protection if the facility's maximum output is materially modified.",
+    "eligibilityCaveat": "The agreement template in Schedule I describes the applicant as a three-phase 400 V or 11 kV consumer, but Reg 3(1) itself only says 'any applicant who meets the requirements'. Whether single-phase homes can apply is not settled by the text: confirm with a DISCO before the app states it."
+  },
+  "domesticProtectedRule": {
+    "maxMonthlyUnits": 200,
+    "lookbackMonths": 6,
+    "consecutiveMonthsRequired": 6,
+    "penaltyMonthsOnBreach": 6,
+    "gazetteDefinition": "Non-ToU residential consumers consuming <= 200 kWh per month consistently for the past 6 months.",
+    "gazetteSource": "S.R.O. 1165(I)/2022 Part-II A-1 (25 Jul 2022), still in force per S.R.O. 1287(I)/2025; quoted by ebillpakistan.pk and seen in a NEPRA LESCO decision snippet (TRF-603, 07-01-2026).",
+    "howToModelIt": "Rolling look-back, not a separate penalty. A consumer is protected in a month only if each of the previous 6 months was <= 200 units. After one month above 200, the following 6 billing months are unprotected; any new month above 200 restarts the 6-month window. The 'six-month penalty' is the effect of that test (ebillpakistan.pk notes no notification states a separate lock-out).",
+    "eligibility": {
+      "nonToUOnly": true,
+      "sanctionedLoadKwMustBeBelow": 5,
+      "note": "A sanctioned load of 5 kW or more requires Time-of-Use metering and can never be protected, however low the usage (NEPRA A-1 clauses 3-4, via ebillpakistan.pk). Read the sanctioned load off the bill."
+    },
+    "proration": "If a reading covers more than a calendar month, units are pro-rated; a pro-rated figure <= 200 is charged at protected rates and the excess carries to the next cycle (CSM 2025 clause 6.1.1.1(a), via ebillpakistan.pk).",
+    "lifelineDefinition": "Single-phase, sanctioned load up to 1 kW, and the maximum of the last 12 months plus the current month <= 100 units. Lifeline gets no slab benefit.",
+    "note": "IESCO's guide and NEPRA's table both state that only protected residential consumers get the benefit of one previous slab."
+  },
+  "ruleChangeRisk": {
+    "status": "IN_FORCE_ON_2026-12-13_REFORM_PENDING",
+    "summary": "The 200-unit protected rule is still in force, but the government has said it will change it and has promised the IMF a different subsidy design from January 2027. Mode B can go stale within weeks of the hackathon.",
+    "evidence": [
+      {
+        "date": "2026-05-07",
+        "source": "ProPakistani",
+        "url": "https://propakistani.pk/2026/05/07/pakistan-to-end-200-unit-power-subsidy-scheme-on-imf-demand/",
+        "says": "Pakistan gave the IMF written assurance to replace the low-usage (up to 200 units) subsidy with a BISP-linked targeted scheme from January 2027."
+      },
+      {
+        "date": "2026-09-21",
+        "source": "ProPakistani",
+        "url": "https://propakistani.pk/2026/09/21/electricity-could-get-cheaper-for-small-consumers/",
+        "says": "Power Division considering charging the higher rate only in the month the 200-unit threshold is crossed."
+      },
+      {
+        "date": "2026-10-28",
+        "source": "Dawn",
+        "url": "https://www.dawn.com/news/2040378",
+        "says": "Energy Minister told the Senate the ministry is working to abolish the six-month bar; options are raising the limit from 200 to 250 units, or granting protected rates in any month consumption is held to 200."
+      }
+    ],
+    "appGuidance": [
+      "Keep maxMonthlyUnits, lookbackMonths and penaltyMonthsOnBreach as data, never hard-coded in the rule engine.",
+      "Show 'Rule as of 13 Dec 2026' on the Cliff Shield screen with a one-line note that the government has announced changes.",
+      "Do not claim the penalty is permanent in the demo script or pitch."
+    ]
+  },
+  "domesticSlabsSanctionedLoadUpTo5kw": {
+    "lifeline": [
+      {
+        "minUnits": 1,
+        "maxUnits": 50,
+        "ratePkrPerKwh": 3.95,
+        "fixedChargePkrPerKwMonth": 0
+      },
+      {
+        "minUnits": 51,
+        "maxUnits": 100,
+        "ratePkrPerKwh": 7.74,
+        "fixedChargePkrPerKwMonth": 0
+      }
+    ],
+    "protected": [
+      {
+        "minUnits": 1,
+        "maxUnits": 100,
+        "ratePkrPerKwh": 10.54,
+        "fixedChargePkrPerKwMonth": 200
+      },
+      {
+        "minUnits": 101,
+        "maxUnits": 200,
+        "ratePkrPerKwh": 13.01,
+        "fixedChargePkrPerKwMonth": 300
+      }
+    ],
+    "unprotected": [
+      {
+        "minUnits": 1,
+        "maxUnits": 100,
+        "ratePkrPerKwh": 22.44,
+        "fixedChargePkrPerKwMonth": 275
+      },
+      {
+        "minUnits": 101,
+        "maxUnits": 200,
+        "ratePkrPerKwh": 28.91,
+        "fixedChargePkrPerKwMonth": 300
+      },
+      {
+        "minUnits": 201,
+        "maxUnits": 300,
+        "ratePkrPerKwh": 33.1,
+        "fixedChargePkrPerKwMonth": 350
+      },
+      {
+        "minUnits": 301,
+        "maxUnits": 400,
+        "ratePkrPerKwh": 36.46,
+        "fixedChargePkrPerKwMonth": 400
+      },
+      {
+        "minUnits": 401,
+        "maxUnits": 500,
+        "ratePkrPerKwh": 38.95,
+        "fixedChargePkrPerKwMonth": 500
+      },
+      {
+        "minUnits": 501,
+        "maxUnits": 600,
+        "ratePkrPerKwh": 40.22,
+        "fixedChargePkrPerKwMonth": 675
+      },
+      {
+        "minUnits": 601,
+        "maxUnits": 700,
+        "ratePkrPerKwh": 41.85,
+        "fixedChargePkrPerKwMonth": 675
+      },
+      {
+        "minUnits": 701,
+        "maxUnits": 999999,
+        "ratePkrPerKwh": 47.2,
+        "fixedChargePkrPerKwMonth": 675
+      }
+    ],
+    "layoutNote": "Restructured on 2026-12-13: lifeline, protected and unprotected are now separate lists. The earlier file mixed lifeline rows into 'protected'. Values are unchanged and now match NEPRA's table exactly."
+  },
+  "domesticSanctionedLoad5kwAndAbove": {
+    "billedAs": "Time-of-Use, always unprotected",
+    "peakRatePkrPerKwh": 46.85,
+    "offPeakRatePkrPerKwh": 34.53,
+    "fixedChargePkrPerKwMonth": 675,
+    "fixedChargeBasis": "50% of sanctioned load or recorded MDI, whichever is higher",
+    "prepaidResidentialRatePkrPerKwh": 42.12,
+    "source": "NEPRA TRF-100 (11-02-2026) table A-1 and Note 2; ebillpakistan.pk. The NEPRA PDF's ToU block is OCR-garbled, so peak/off-peak values lean on the explainer and the proposal table.",
+    "whyItMatters": "A system above about 5 kW needs a sanctioned load of at least that size, so most buyers of 6-10 kW systems are ToU consumers whose daytime solar saves the OFF-PEAK rate (Rs 34.53 base), not the Rs 50-65 slab rates quoted in sales pitches."
+  },
+  "billingModel": {
+    "protected": "Tiered. Units 1-100 at the 1-100 rate and units 101-200 at the 101-200 rate ('benefit of one previous slab'). Fixed charge uses the band reached.",
+    "unprotected": "Not telescopic. Every unit in the month is charged at the rate of the band the month reaches, so crossing a band boundary reprices the whole month.",
+    "lifeline": "No slab benefit.",
+    "confidence": "HIGH_FOR_PROTECTED_TIERED_MEDIUM_FOR_UNPROTECTED. The notified note ('only protected residential consumers will be given the benefit of one previous slab') is primary, and the tiered reading for protected consumers (both 1-100 and 101-200 tiers + Rs 300/kW fixed charge) is now confirmed to the paisa on two real K-Electric bills (98 units Nov 2026 and 131 units Oct 2026).",
+    "netBillingImplication": "Reg 14 credits exports as money at NAEPP and bills imports at the tariff, so the slab should be chosen from IMPORTED units and the export credit subtracted afterwards. This is a reading of the regulation text, not confirmed on a real net-billing bill. Because slabs are non-telescopic, estimate solar savings by billing the month before and after, not as units x a single rate.",
+    "realBillCheck": {
+      "source": "Two real K-Electric bills from the same 1 kW Protected household (Oct 2026: 131 units; Nov 2026: 98 units), shared by the project owner on 2026-12-13 and 2026-12-19. Personal details were not recorded.",
+      "confirmed": [
+        "Protected variable rate 10.54 for units up to 100 ('Variable Upto 100 Units (Protected)'): 98 x 10.54 = 1,032.92 (Nov) and 100 x 10.54 = 1,054.00 (Oct)",
+        "Protected variable rate 13.01 for units 101-200 ('Variable Upto 200 Units (Protected)'): 31 x 13.01 = 403.31 (Oct, 131 units), confirming tiered protected billing",
+        "Protected fixed charges: Rs 200/kW in the 1-100 band (Nov) and Rs 300/kW in the 101-200 band (Oct)",
+        "QTA 0.5194, GST 18%, duty 1.5% (formulas in billFormulaKElectricA1R)",
+        "MUCT (KMC) Rs 20.00 appears in Taxes & Duties on the 131-unit Oct bill (>100 units) and is absent on the 98-unit Nov bill",
+        "K-Electric bills the same uniform tariff as the ex-WAPDA schedule for these figures",
+        "Protected status with a 13-month history whose maximum is 173 units, consistent with the 6-month look-back; not Lifeline, because the 12-month maximum is above 100"
+      ],
+      "stillUnconfirmed": [
+        "Unprotected billing",
+        "Any net-billing bill",
+        "Ex-WAPDA DISCO bill layout (these were K-Electric)"
+      ]
+    }
+  },
+  "workedExamples": [
+    {
+      "id": "protected_194",
+      "sanctionedLoadKw": 3,
+      "units": 194,
+      "status": "protected",
+      "energyPkr": 2276.94,
+      "fixedPkr": 900,
+      "formula": "100 x 10.54 + 94 x 13.01; fixed 300 x 3 kW"
+    },
+    {
+      "id": "protected_200",
+      "sanctionedLoadKw": 3,
+      "units": 200,
+      "status": "protected",
+      "energyPkr": 2355.0,
+      "fixedPkr": 900,
+      "formula": "100 x 10.54 + 100 x 13.01 = 2355 (matches NEPRA-cross-checked explainer)"
+    },
+    {
+      "id": "unprotected_200",
+      "sanctionedLoadKw": 3,
+      "units": 200,
+      "status": "unprotected",
+      "energyPkr": 5782.0,
+      "fixedPkr": 900,
+      "formula": "200 x 28.91 (non-telescopic)"
+    },
+    {
+      "id": "unprotected_201",
+      "sanctionedLoadKw": 3,
+      "units": 201,
+      "status": "unprotected",
+      "energyPkr": 6653.1,
+      "fixedPkr": 1050,
+      "formula": "201 x 33.10 (whole month reprices into 201-300 band)"
+    },
+    {
+      "id": "spike_190_to_205_then_190",
+      "sanctionedLoadKw": 3,
+      "description": "Household normally at 190 units (protected) crosses 200 once (205 units), then returns to 190 units for 6 months while unprotected.",
+      "baselineProtected190EnergyPkr": 2224.9,
+      "breachMonth205UnprotectedEnergyPkr": 6785.5,
+      "extraInBreachMonthPkr": 4560.6,
+      "unprotected190EnergyPkr": 5492.9,
+      "extraPerMonthForSixMonthsPkr": 3268.0,
+      "totalExtraEnergyOnlyPkr": 24168.6,
+      "note": "Energy charges only. Fixed-charge differences (about Rs 150 in the breach month for 3 kW) and all taxes/adjustments are excluded."
+    }
+  ],
+  "workedExamplesNote": "All figures are computed from the slab table above (energy + fixed, before FCA/QTA/GST/duty/TV fee). Use them as the Vitest fixtures for R8. Crossing from 200 protected to 201 unprotected adds 4298.10 in energy charges in one month.",
+  "otherMonthlyCharges": {
+    "minimumMonthlyChargeSinglePhasePkr": 75,
+    "minimumMonthlyChargeThreePhasePkr": 150,
+    "minimumChargeNote": "Applies only where no fixed charge applies (lifeline). Per ebillpakistan.pk and IESCO's guide."
+  },
+  "adjustmentsInForce": [
+    {
+      "kind": "QTA",
+      "name": "3rd quarter CY2026 quarterly tariff adjustment",
+      "ratePkrPerKwh": 1.1948,
+      "billingMonths": [
+        "2026-12",
+        "2027-01",
+        "2027-02"
+      ],
+      "source": "Express Tribune, 11 Dec 2026 (reporting the NEPRA notification)",
+      "confidence": "SECONDARY_SOURCE",
+      "excludes": "lifeline, prepaid, incremental-consumption-package units"
+    },
+    {
+      "kind": "FFCA",
+      "name": "Forward-looking fuel cost adjustment, Oct-Dec 2026",
+      "ratePkrPerKwh": 2.86,
+      "billingMonths": [
+        "2026-12",
+        "2027-01",
+        "2027-02"
+      ],
+      "source": "Express Tribune, 11 Dec 2026",
+      "confidence": "SECONDARY_SOURCE",
+      "note": "Protected consumers are not exempt from FCA/QTA (ebillpakistan.pk citing NEPRA). The monthly FCA mechanism changes often; prefer the figure printed on the user's own bill."
+    },
+    {
+      "kind": "QTA",
+      "name": "2nd quarter CY2026 quarterly tariff adjustment",
+      "ratePkrPerKwh": 0.5194,
+      "billingMonths": [
+        "2026-09",
+        "2026-10",
+        "2026-11"
+      ],
+      "source": "ebillpakistan.pk citing S.R.O. 1501(I)/2026",
+      "confidence": "CONFIRMED_ON_REAL_K_ELECTRIC_BILL_NOV_2026",
+      "note": "Expired for Dec 2026 bills. On the checked bill: 98 units x 0.5194 = 50.90."
+    },
+    {
+      "kind": "FCA",
+      "name": "Monthly fuel charges adjustment for Sep 2026",
+      "ratePkrPerKwh": 2.3673,
+      "billingMonths": [
+        "2026-11"
+      ],
+      "source": "real K-Electric Nov 2026 bill",
+      "confidence": "CONFIRMED_ON_REAL_K_ELECTRIC_BILL_NOV_2026",
+      "note": "Billed on September's units (119), not on the bill month's units. K-Electric's message board says XWDISCOs' uniform FCA has applied to K-Electric consumers since Jun 2025."
+    }
+  ],
+  "taxesAndFees": {
+    "gstPercent": {
+      "value": 18,
+      "status": "CONFIRMED_ON_REAL_K_ELECTRIC_BILL_NOV_2026",
+      "formula": "18% x (electricity charges + electricity duty)",
+      "note": "Reproduced to the paisa on a Nov 2026 K-Electric A1-R bill: 18% of (1,607.67 + 21.12) = 293.18."
+    },
+    "electricityDutyPercent": {
+      "value": 1.5,
+      "status": "CONFIRMED_ON_REAL_K_ELECTRIC_BILL_NOV_2026",
+      "formula": "1.5% x (electricity charges - fixed charge)",
+      "note": "On that bill the duty is 21.12. 1.5% of all electricity charges would be 24.12, so the fixed charge is excluded from the base. This base is inferred from one bill."
+    },
+    "additionalSurchargePHL": {
+      "value": 0.43,
+      "unit": "PKR per kWh, charged on every unit",
+      "status": "SEEN_ON_ONE_K_ELECTRIC_BILL",
+      "note": "Printed as 'Additional Surcharge (PHL)'. It sits inside 'Electricity Charges', so it also raises duty and GST. It is not in any NEPRA table I read. Whether ex-WAPDA DISCO bills carry it is unchecked."
+    },
+    "tvFee": {
+      "status": "NOT_ON_K_ELECTRIC_BILL",
+      "note": "The Nov 2026 K-Electric bill has no TV fee line. The Rs 35 I assumed earlier was unverified and is removed. Unchecked for DISCO bills; do not add it by default."
+    },
+    "recommendation": "For K-Electric A1-R the full bill can be reproduced with billFormulaKElectricA1R below. Even so, when a bill is uploaded, read the printed lines and use the formula only to cross-check them. For DISCO bills, show energy + fixed charge and label it 'before taxes and adjustments' until a DISCO bill has been checked."
+  },
+  "engineNotes": [
+    "Case C sample bill (regenerated 2026-12-13) uses the tiered protected model: energy 2276.94 (100 x 10.54 + 94 x 13.01), then duty and sales tax by the formula checked on a real K-Electric bill. Its adjustments (310) and its absence of a TV fee are sample choices.",
+    "K-Electric: NEPRA's rationalization decision covers XWDISCOs and K-Electric. One real K-Electric Nov 2026 bill (A1-R, 98 units) matched the slab rate, fixed charge, QTA and tax formulas to the paisa, so this file's protected up-to-100 figures hold for K-Electric. Other bands were not seen on a K-Electric bill.",
+    "Rates here are the uniform ex-WAPDA schedule for sanctioned load below 5 kW; AJK is notified separately and is not covered.",
+    "K-Electric bills carry a PHL additional surcharge of Rs 0.43 per unit and have no TV fee line (see taxesAndFees).",
+    "FCA is billed on the units of the FCA month, about two months before the bill month (see billFormulaKElectricA1R.fcaLag)."
+  ],
+  "billFormulaKElectricA1R": {
+    "status": "MATCHES_ONE_REAL_BILL_TO_THE_PAISA",
+    "steps": [
+      "fixed = sanctioned load kW x fixed rate of the band reached (protected: 200 up to 100 units, 300 for 101-200)",
+      "variable = tiered slab sum (protected: first 100 at 10.54, units 101-200 at 13.01)",
+      "QTA = units x current quarterly adjustment rate (Sep-Nov 2026: 0.5194)",
+      "FCA = units of the FCA month x that month's FCA rate (see fcaLag)",
+      "PHL = units x 0.43",
+      "electricity charges = fixed + variable + QTA + FCA + PHL",
+      "duty = 1.5% x (electricity charges - fixed)",
+      "sales tax = 18% x (electricity charges + duty)",
+      "MUCT (KMC) = 20.00 when units > 100 (0 when <= 100, seen on Oct 2026 131-unit vs Nov 2026 98-unit K-Electric bills)",
+      "bill = electricity charges + duty + sales tax + MUCT, then add or subtract the previous balance; the amount payable is rounded/truncated to the rupee"
+    ],
+    "lateSurcharge": "5% of electricity charges if paid in the 3 days after the due date, 10% after that (80.38 and 160.77 on the checked bill).",
+    "fcaLag": "The FCA line is billed on the units consumed in the FCA's own month, not on the bill month's units: the Nov 2026 bill charged 'FCA: Sep-26' on 119 units (September's consumption) while the bill itself covered 98 units. Use the lag when estimating a bill or a saving."
+  }
+}
