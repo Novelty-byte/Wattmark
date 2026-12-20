@@ -1,21 +1,21 @@
-# Wattmark https://wattmark-virid.vercel.app/
+# Wattmark — Solar Quote & 200-Unit Cliff Auditor for Pakistan
 
-A mobile-first **solar quote & 200-unit electricity cliff auditor** for Pakistan (Banao / Express Hackathon, December 2026).
+**Live:** [wattmark.xyz](https://wattmark.xyz/) · **Stack:** Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · GSAP · Recharts · Gemini Vision · Vitest
 
 > *"A second opinion on any solar quote. No name, no phone number, no installer calls."*
 
+Wattmark reads the raw WhatsApp solar quote PDF/photo an installer sends you and your real DISCO or K-Electric electricity bill, pairs every extracted figure with its verbatim document snippet for human confirmation, and runs **100% deterministic TypeScript rules (`R1–R9`)** to audit sizing, fair market pricing, CY2026 net-billing payback, battery value, missing safety BOQ add-ons, multi-quote normalization, and the 200-unit Protected cliff.
+
 ---
 
-## Why Wattmark exists
+## Why Wattmark Exists
 
 1. **February 2026 Net-Billing shift:** Under **NEPRA (Prosumer) Regulations, 2026** (effective 9 Feb 2026), surplus solar exports are credited at the National Average Energy Purchase Price (**Rs 8.13/kWh for CY2026**) instead of 1-to-1 retail offsetting. Quotes built on old "2-year payback / zero bill" math or missing critical protection hardware (DC/AC SPDs, earthing pits, DC breakers/fuses, structure spec, green-meter fee) can cost households lakhs after paying an advance.
 2. **The 200-unit Protected cliff:** Non-ToU domestic meters below 5 kW lose **Protected** status after any single month above 200 units until they record 6 consecutive months at `≤ 200` units. Because Unprotected billing is non-tiered, **200 → 201 units** jumps **+Rs 4,298.10** in base energy charges in a single month *(rule as of 13 Dec 2026; pending policy changes announced for January 2027)*.
 
-Wattmark reads the raw WhatsApp quote PDF/photo and real DISCO or K-Electric bill, puts every extracted number beside its verbatim document snippet for human confirmation, and runs **100% deterministic TypeScript rules (`R1–R9`)** to audit sizing, pricing, payback, battery value, missing BOQ add-ons, multi-quote normalization, and 200-unit cliff headroom.
-
 ---
 
-## Architecture: Code decides; AI only reads and explains
+## Architecture: Code Decides; AI Only Reads & Explains
 
 - **Client-side document prep:** `pdfjs-dist` renders up to 4 PDF pages directly in the browser (using local `/pdf.worker.min.mjs`), and `browser-image-compression` resizes images to ~1,568 px long edge so uploads stay well below serverless body limits.
 - **Vision extraction (`POST /api/extract`):** Uses the official `@google/genai` SDK with strict JSON schema output (`responseMimeType: "application/json"`, `responseJsonSchema`), `429` retry with backoff, JSON-in-prompt + Zod fallback, 3.5 MB body cap, in-memory per-IP hourly limit, daily total cap, and zero request-body logging.
@@ -26,7 +26,17 @@ Wattmark reads the raw WhatsApp quote PDF/photo and real DISCO or K-Electric bil
 
 ---
 
-## Deterministic rules (`R1–R9`)
+## Motion & Interactive Craft
+
+All animations use compositor-only transforms/opacity and respect `prefers-reduced-motion`:
+
+- **Navigation continuity:** GSAP-sliding active pill indicator in the desktop sidebar, sliding top bar on mobile bottom tabs, animated mobile drawer + backdrop, scroll-reactive header elevation, topbar title cross-fades, scribble route transitions (skipped when clicking the current route), and a `ScrollTrigger` reading-progress rail.
+- **Interactive hero meter:** Live 200-unit cliff scrubber with animated counter & charge bar, 200-unit threshold tick, cliff-crossing jolt (`≤200` → `>200`), sliding preset selector pill, pointer-tracking spotlight sheen, and hover-focus CY2026 rate-gap bars.
+- **Workspace micro-interactions:** Sliding segmented mode switcher, animated dropzone drag feedback, document/tab panel cross-fades, pulsing active step indicator, `AnimatedNumber` KPI count-ups on `/report`, energy-balance bar fills, active row indicators, card hover lifts, and copy confirmation pops.
+
+---
+
+## Deterministic Rules (`R1–R9`)
 
 | Rule | Check | What it verifies |
 | --- | --- | --- |
@@ -42,19 +52,6 @@ Wattmark reads the raw WhatsApp quote PDF/photo and real DISCO or K-Electric bil
 
 ---
 
-## Privacy, AI & Data Disclosures
-
-- **No signup, no accounts, no database:** Zero name, email, or phone fields anywhere in the app. Cases live only in browser memory and are not stored on our server.
-- **Google Gemini image processing caveat:** Uploaded images are sent to Google's Gemini API to be read. On the free Gemini tier, Google's terms state it may use submitted content (including images) to improve its products and human reviewers may read it. The upload screen instructs users to cover or crop personal details first — or use manual entry / synthetic samples.
-- **Not engineering advice:** Wattmark is a buyer second-opinion tool, not a certified electrical engineering sign-off, roof inspection, or utility bill guarantee.
-- **Data provenance & known limits (as of 13 Dec 2026):**
-  - `src/data/tariffs.json`: Read from NEPRA TRF-100 (`S.R.O. 279(I)/2026`), Prosumer Regulations (`S.R.O. 251(I)/2026`), `S.R.O. 1330(I)/2026`, and matched to two real K-Electric bills (98 units Nov 2026 and 131 units Oct 2026, confirming both protected tiers, fixed charges, QTA, PHL, duty, 18% GST, and MUCT). Unprotected billing, net-billing bills, and DISCO bill layouts remain unconfirmed on real bills.
-  - `src/data/city_yields.json`: Computed from EU PVGIS v5.3 API across 7 Pakistani cities (spot-checked against Global Solar Atlas).
-  - `src/data/market_bands.json`: Compiled from public retail price lists (low-to-medium confidence; `green_meter_fee` spans a wide range).
-  - **Rule-change risk:** The 200-unit rule is marked *"Rule as of 2026-12-13"*; the government has announced changes intended for January 2027, and NAEPP export rates are set per calendar year.
-
----
-
 ## Routes
 
 | Route | Purpose |
@@ -67,6 +64,19 @@ Wattmark reads the raw WhatsApp quote PDF/photo and real DISCO or K-Electric bil
 | `/rules` | Reference ledger of `R1–R9` formulas and thresholds |
 | `/api/extract` | Server-side Gemini Vision extraction endpoint (rate-limited, 3.5 MB cap, no logging) |
 | `/api/explain` | Optional number-guarded plain-language summary endpoint with template fallback |
+
+---
+
+## Privacy, AI & Data Disclosures
+
+- **No signup, no accounts, no database:** Zero name, email, or phone fields anywhere in the app. Cases live only in browser memory and are not stored on our server.
+- **Google Gemini image processing caveat:** Uploaded images are sent to Google's Gemini API to be read. On the free Gemini tier, Google's terms state it may use submitted content (including images) to improve its products and human reviewers may read it. The upload screen instructs users to cover or crop personal details first — or use manual entry / synthetic samples.
+- **Not engineering advice:** Wattmark is a buyer second-opinion tool, not a certified electrical engineering sign-off, roof inspection, or utility bill guarantee.
+- **Data provenance & known limits (as of 13 Dec 2026):**
+  - `src/data/tariffs.json`: Read from NEPRA TRF-100 (`S.R.O. 279(I)/2026`), Prosumer Regulations (`S.R.O. 251(I)/2026`), `S.R.O. 1330(I)/2026`, and matched to two real K-Electric bills (98 units Nov 2026 and 131 units Oct 2026, confirming both protected tiers, fixed charges, QTA, PHL, duty, 18% GST, and MUCT). Unprotected billing, net-billing bills, and DISCO bill layouts remain unconfirmed on real bills.
+  - `src/data/city_yields.json`: Computed from EU PVGIS v5.3 API across 7 Pakistani cities (spot-checked against Global Solar Atlas).
+  - `src/data/market_bands.json`: Compiled from public retail price lists (low-to-medium confidence; `green_meter_fee` spans a wide range).
+  - **Rule-change risk:** The 200-unit rule is marked *"Rule as of 2026-12-13"*; the government has announced changes intended for January 2027, and NAEPP export rates are set per calendar year.
 
 ---
 

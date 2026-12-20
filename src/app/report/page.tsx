@@ -12,7 +12,7 @@ import {
   Printer,
   ShieldAlert,
 } from "lucide-react";
-import { GsapPageScope } from "@/components/gsap-motion";
+import { AnimatedNumber, GsapPageScope } from "@/components/gsap-motion";
 import { StepProgress } from "@/components/step-progress";
 import { PaybackChart } from "@/components/report/payback-chart";
 import { CliffHistoryChart } from "@/components/report/cliff-history-chart";
@@ -202,7 +202,7 @@ export default function ReportPage() {
             <Button type="button" size="sm" onClick={() => void handleCopyCliff()}>
               {cliffCopied ? (
                 <>
-                  <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                  <Check className="wm-pop h-3.5 w-3.5" strokeWidth={2} />
                   Copied
                 </>
               ) : (
@@ -230,7 +230,7 @@ export default function ReportPage() {
           data-gsap="hero"
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-xs text-[var(--foreground-muted)]">Protected status</p>
             <p
               className={`mt-1.5 text-[22px] font-semibold capitalize ${
@@ -246,10 +246,14 @@ export default function ReportPage() {
             <p className="mt-1 text-xs text-[var(--foreground-muted)]">{cliff.lifelineReason}</p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-xs text-[var(--foreground-muted)]">Headroom this month</p>
             <p className="mt-1.5 font-mono text-[26px] leading-none font-semibold text-[var(--surface-ink)] tabular-nums">
-              {cliff.headroomUnitsThisMonth !== null ? `${cliff.headroomUnitsThisMonth} kWh` : "—"}
+              {cliff.headroomUnitsThisMonth !== null ? (
+                <AnimatedNumber value={cliff.headroomUnitsThisMonth} suffix=" kWh" />
+              ) : (
+                "—"
+              )}
             </p>
             <p className="mt-2 text-xs text-[var(--foreground-muted)] tabular-nums">
               {cliff.dailyKwhBudget !== null
@@ -258,26 +262,41 @@ export default function ReportPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-xs text-[var(--foreground-muted)]">200 → 201 jump (1 mo)</p>
             <p className="mt-1.5 font-mono text-[26px] leading-none font-semibold text-[var(--status-red)] tabular-nums">
-              +{formatPkr(cliff.singleUnitJumpEnergyPkr)}
+              +
+              <AnimatedNumber
+                value={cliff.singleUnitJumpEnergyPkr}
+                prefix="Rs "
+                formatLocale
+              />
             </p>
             <p className="mt-2 text-xs text-[var(--foreground-muted)]">
               Energy only, before taxes &amp; FCA
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-xs text-[var(--foreground-muted)]">
               {cliff.status === "unprotected" ? "Recovery left" : "6-mo lock impact"}
             </p>
             <p className="mt-1.5 font-mono text-[26px] leading-none font-semibold text-[var(--surface-ink)] tabular-nums">
-              {cliff.status === "unprotected"
-                ? `${cliff.recoveryMonthsRemaining ?? "—"} mo`
-                : cliff.lockWindowImpact
-                  ? formatPkr(cliff.lockWindowImpact.totalExtraEnergyOnlyPkr)
-                  : "—"}
+              {cliff.status === "unprotected" ? (
+                cliff.recoveryMonthsRemaining !== null ? (
+                  <AnimatedNumber value={cliff.recoveryMonthsRemaining} suffix=" mo" />
+                ) : (
+                  "— mo"
+                )
+              ) : cliff.lockWindowImpact ? (
+                <AnimatedNumber
+                  value={cliff.lockWindowImpact.totalExtraEnergyOnlyPkr}
+                  prefix="Rs "
+                  formatLocale
+                />
+              ) : (
+                "—"
+              )}
             </p>
             <p className="mt-2 text-xs text-[var(--foreground-muted)]">
               {cliff.status === "unprotected"
@@ -398,28 +417,34 @@ export default function ReportPage() {
 
       {/* Summary Counts Strip */}
       <section data-gsap="hero" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-xs text-[var(--foreground-muted)]">Red flags</p>
           <p className="mt-1 font-mono text-[28px] leading-none font-semibold text-[var(--status-red)] tabular-nums">
-            {activeAudit.counts.redFlags}
+            <AnimatedNumber value={activeAudit.counts.redFlags} />
           </p>
           <p className="mt-2 text-xs text-[var(--foreground-muted)]">{activeAudit.label}</p>
         </div>
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-xs text-[var(--foreground-muted)]">Looks solid</p>
           <p className="mt-1 font-mono text-[28px] leading-none font-semibold text-[var(--status-solid)] tabular-nums">
-            {activeAudit.counts.looksSolid}
+            <AnimatedNumber value={activeAudit.counts.looksSolid} />
           </p>
           <p className="mt-2 text-xs text-[var(--foreground-muted)]">
             {activeAudit.counts.cannotCheck} cannot check / verify
           </p>
         </div>
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-xs text-[var(--foreground-muted)]">Realistic payback</p>
           <p className="mt-1 font-mono text-[28px] leading-none font-semibold text-[var(--surface-ink)] tabular-nums">
-            {activeAudit.realisticPaybackYears !== null
-              ? `${activeAudit.realisticPaybackYears} yrs`
-              : "—"}
+            {activeAudit.realisticPaybackYears !== null ? (
+              <AnimatedNumber
+                value={activeAudit.realisticPaybackYears}
+                decimals={1}
+                suffix=" yrs"
+              />
+            ) : (
+              "—"
+            )}
           </p>
           <p className="mt-2 text-xs text-[var(--foreground-muted)] tabular-nums">
             {activeAudit.realisticPaybackRangeYears
@@ -427,12 +452,18 @@ export default function ReportPage() {
               : "Needs bill history"}
           </p>
         </div>
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-xs text-[var(--foreground-muted)]">True All-In Cost (mid)</p>
           <p className="mt-1 font-mono text-[28px] leading-none font-semibold text-[var(--surface-ink)] tabular-nums">
-            {activeAudit.missingBoq.trueAllInCostMidpointPkr !== null
-              ? `${(activeAudit.missingBoq.trueAllInCostMidpointPkr / 100000).toFixed(1)}L`
-              : "—"}
+            {activeAudit.missingBoq.trueAllInCostMidpointPkr !== null ? (
+              <AnimatedNumber
+                value={activeAudit.missingBoq.trueAllInCostMidpointPkr / 100000}
+                decimals={1}
+                suffix="L"
+              />
+            ) : (
+              "—"
+            )}
           </p>
           <p className="mt-2 text-xs text-[var(--foreground-muted)] tabular-nums">
             {activeAudit.annualSavingsPkr !== null
@@ -478,13 +509,18 @@ export default function ReportPage() {
             </span>
           </div>
 
-          <div className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+          <div
+            key={activeAudit.quoteId}
+            className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]"
+          >
             <div
-              className="h-full bg-[var(--accent)]"
+              data-gsap="bar"
+              className="h-full origin-left bg-[var(--accent)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ width: `${Math.round((1 - eb.exportedShare) * 100)}%` }}
             />
             <div
-              className="h-full bg-[var(--bolt-yellow)]"
+              data-gsap="bar"
+              className="h-full origin-left bg-[var(--bolt-yellow)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ width: `${Math.round(eb.exportedShare * 100)}%` }}
             />
           </div>
@@ -538,7 +574,7 @@ export default function ReportPage() {
           {activeAudit.rules.map((rule) => (
             <li
               key={rule.id}
-              className="grid gap-2 px-5 py-4 lg:grid-cols-12 lg:items-start lg:gap-4"
+              className="wm-row-hover grid gap-2 px-5 py-4 hover:bg-[var(--background)]/70 lg:grid-cols-12 lg:items-start lg:gap-4"
             >
               <div className="flex items-center gap-2.5 lg:col-span-3">
                 <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--accent)]">

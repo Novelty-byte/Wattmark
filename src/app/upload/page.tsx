@@ -222,16 +222,24 @@ function UploadScreenContent() {
         <div
           role="tablist"
           aria-label="Audit mode"
-          className="inline-grid grid-cols-2 gap-1 rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:w-[296px]"
+          className="relative inline-grid grid-cols-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:w-[296px]"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-[8px] bg-[var(--surface)] shadow-[0_1px_2px_rgba(8,27,58,0.08)] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transform:
+                mode === "cliff_shield" ? "translateX(100%)" : "translateX(0%)",
+            }}
+          />
           <button
             role="tab"
             type="button"
             aria-selected={mode === "solar_audit"}
             onClick={() => switchMode("solar_audit")}
-            className={`h-9 rounded-[8px] px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 ${
+            className={`relative z-10 h-9 rounded-[8px] px-3 text-[13px] font-medium transition-colors duration-150 ${
               mode === "solar_audit"
-                ? "bg-[var(--surface)] text-[var(--surface-ink)] shadow-[0_1px_2px_rgba(8,27,58,0.08)]"
+                ? "text-[var(--surface-ink)]"
                 : "text-[var(--foreground-secondary)] hover:text-[var(--foreground)]"
             }`}
           >
@@ -242,9 +250,9 @@ function UploadScreenContent() {
             type="button"
             aria-selected={mode === "cliff_shield"}
             onClick={() => switchMode("cliff_shield")}
-            className={`h-9 rounded-[8px] px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 ${
+            className={`relative z-10 h-9 rounded-[8px] px-3 text-[13px] font-medium transition-colors duration-150 ${
               mode === "cliff_shield"
-                ? "bg-[var(--surface)] text-[var(--surface-ink)] shadow-[0_1px_2px_rgba(8,27,58,0.08)]"
+                ? "text-[var(--surface-ink)]"
                 : "text-[var(--foreground-secondary)] hover:text-[var(--foreground)]"
             }`}
           >
@@ -292,7 +300,7 @@ function UploadScreenContent() {
 
       {/* Main 2-column Workspace */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div data-gsap="hero" className="space-y-6 lg:col-span-7">
+        <div key={mode} data-gsap="hero" className="wm-panel-enter space-y-6 lg:col-span-7">
           {mode === "solar_audit" ? (
             <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
               <div className="flex items-center justify-between gap-2">
@@ -332,13 +340,17 @@ function UploadScreenContent() {
                     void handleQuoteFiles(e.dataTransfer.files);
                   }
                 }}
-                className={`mt-4 flex w-full flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center transition-colors duration-150 disabled:opacity-50 ${
+                className={`group mt-4 flex w-full flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center transition-[border-color,background-color,transform,box-shadow] duration-200 disabled:opacity-50 ${
                   dragTarget === "quote"
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                    ? "scale-[1.01] border-[var(--accent)] bg-[var(--accent-soft)] shadow-[0_0_0_4px_rgba(15,82,255,0.08)]"
                     : "border-[var(--border-strong)] bg-[var(--background)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/50"
                 }`}
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--accent)]">
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)] transition-transform duration-200 group-hover:-translate-y-0.5 ${
+                    dragTarget === "quote" ? "wm-drag-bob" : ""
+                  }`}
+                >
                   <Upload className="h-5 w-5" strokeWidth={1.65} />
                 </span>
                 <span className="mt-3 text-[14px] font-medium text-[var(--surface-ink)]">
@@ -356,7 +368,7 @@ function UploadScreenContent() {
                     return (
                       <li
                         key={q.id}
-                        className="flex items-center justify-between gap-3 px-4 py-3"
+                        className="wm-panel-enter flex items-center justify-between gap-3 px-4 py-3"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <CheckCircle2
@@ -538,13 +550,17 @@ function UploadScreenContent() {
             const file = e.dataTransfer.files?.[0];
             if (file) void handleBillFile(file);
           }}
-          className={`mt-4 flex w-full flex-col items-center justify-center rounded-xl border border-dashed px-5 py-8 text-center transition-colors duration-150 disabled:opacity-50 ${
+          className={`group mt-4 flex w-full flex-col items-center justify-center rounded-xl border border-dashed px-5 py-8 text-center transition-[border-color,background-color,transform,box-shadow] duration-200 disabled:opacity-50 ${
             dragTarget === "bill"
-              ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+              ? "scale-[1.01] border-[var(--accent)] bg-[var(--accent-soft)] shadow-[0_0_0_4px_rgba(15,82,255,0.08)]"
               : "border-[var(--border-strong)] bg-[var(--background)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/50"
           }`}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground-secondary)]">
+          <span
+            className={`flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground-secondary)] transition-transform duration-200 group-hover:-translate-y-0.5 ${
+              dragTarget === "bill" ? "wm-drag-bob" : ""
+            }`}
+          >
             <ReceiptText className="h-4 w-4" strokeWidth={1.65} />
           </span>
           <span className="mt-2.5 text-[14px] font-medium text-[var(--surface-ink)]">

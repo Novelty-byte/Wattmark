@@ -46,8 +46,10 @@ export function MultiQuoteShowdown({
                 <tr
                   key={row.quoteId}
                   onClick={() => onSelectQuote(row.quoteId)}
-                  className={`cursor-pointer transition-colors ${
-                    active ? "bg-[var(--accent-soft)]/60" : "hover:bg-[var(--background)]"
+                  className={`wm-row-hover cursor-pointer ${
+                    active
+                      ? "bg-[var(--accent-soft)]/70 shadow-[inset_3px_0_0_var(--accent)]"
+                      : "hover:bg-[var(--background)]"
                   }`}
                 >
                   <td className="px-5 py-3">

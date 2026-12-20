@@ -93,7 +93,7 @@ export function NegotiationCard({ findings }: { findings: QuoteAuditFindings }) 
             Polish wording
           </Button>
         </div>
-        <p className="mt-3 max-w-[72ch] text-[14px] leading-relaxed text-[var(--foreground-secondary)]">
+        <p key={source + explanation.slice(0, 12)} className="wm-panel-enter mt-3 max-w-[72ch] text-[14px] leading-relaxed text-[var(--foreground-secondary)]">
           {explanation}
         </p>
       </section>
@@ -119,7 +119,7 @@ export function NegotiationCard({ findings }: { findings: QuoteAuditFindings }) 
             <Button type="button" size="sm" onClick={() => void handleCopy()}>
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                  <Check className="wm-pop h-3.5 w-3.5" strokeWidth={2} />
                   Copied
                 </>
               ) : (

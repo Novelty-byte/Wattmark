@@ -181,12 +181,14 @@ export function useScribbleRouter() {
 type ScribbleLinkProps = LinkProps &
   Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps> & {
     children: React.ReactNode;
+    ref?: React.Ref<HTMLAnchorElement>;
   };
 
 export function ScribbleLink({
   href,
   onClick,
   children,
+  ref,
   ...rest
 }: ScribbleLinkProps) {
   const { push } = useScribbleRouter();
@@ -205,11 +207,18 @@ export function ScribbleLink({
       return;
     }
     e.preventDefault();
+    if (typeof window !== "undefined") {
+      const current = `${window.location.pathname}${window.location.search}`;
+      if (current === hrefString) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+    }
     push(hrefString);
   };
 
   return (
-    <Link href={href} onClick={handleClick} {...rest}>
+    <Link ref={ref} href={href} onClick={handleClick} {...rest}>
       {children}
     </Link>
   );

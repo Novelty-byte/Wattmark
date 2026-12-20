@@ -238,7 +238,7 @@ export default function HomePage() {
                     setMode(sample.mode);
                     push(sample.href);
                   }}
-                  className="group flex w-full flex-col gap-3 px-5 py-4 text-left transition-colors duration-150 hover:bg-[var(--background)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-5"
+                  className="wm-row-hover group flex w-full flex-col gap-3 px-5 py-4 text-left hover:bg-[var(--background)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-5"
                 >
                   <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
                     <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-subtle)] text-[var(--foreground-secondary)] transition-colors group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent)] sm:mt-0">
@@ -304,7 +304,10 @@ export default function HomePage() {
             {WORKFLOW_STEPS.map((step, i) => (
               <div key={step.id} data-gsap="reveal" className="relative">
                 <div className="flex items-center gap-3">
-                  <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--surface)] font-mono text-[12px] font-medium text-[var(--accent)] tabular-nums">
+                  <span
+                    data-gsap="step-node"
+                    className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--surface)] font-mono text-[12px] font-medium text-[var(--accent)] tabular-nums transition-transform duration-200 hover:scale-110"
+                  >
                     {i + 1}
                   </span>
                   <h3 className="text-[15px] font-semibold text-[var(--surface-ink)]">

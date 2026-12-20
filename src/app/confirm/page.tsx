@@ -74,9 +74,10 @@ function PreviewViewer({ urls, label }: { urls: string[]; label: string }) {
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        key={urls[clamped]}
         src={urls[clamped]}
         alt={`${label} page ${clamped + 1}`}
-        className="max-h-[70vh] w-full rounded-xl border border-[var(--border)] bg-white object-contain"
+        className="wm-panel-enter max-h-[70vh] w-full rounded-xl border border-[var(--border)] bg-white object-contain"
       />
     </div>
   );
@@ -319,10 +320,10 @@ export default function ConfirmPage() {
                   key={opt.value}
                   type="button"
                   onClick={() => setRealityAnswers({ occupancy: opt.value })}
-                  className={`rounded-xl border p-3.5 text-left transition-colors ${
+                  className={`rounded-xl border p-3.5 text-left transition-[border-color,background-color,transform,box-shadow] duration-150 active:scale-[0.98] ${
                     selected
-                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--surface-ink)]"
-                      : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground-secondary)] hover:bg-[var(--background)]"
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--surface-ink)] shadow-[0_2px_10px_-4px_rgba(15,82,255,0.28)]"
+                      : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground-secondary)] hover:-translate-y-[1px] hover:bg-[var(--background)]"
                   }`}
                 >
                   <p className="text-[13px] font-semibold text-[var(--surface-ink)]">
@@ -353,10 +354,10 @@ export default function ConfirmPage() {
                   key={opt.value}
                   type="button"
                   onClick={() => setRealityAnswers({ dailyOutageHours: opt.value })}
-                  className={`rounded-xl border px-3 py-3 text-center text-[13px] font-medium transition-colors ${
+                  className={`rounded-xl border px-3 py-3 text-center text-[13px] font-medium transition-[border-color,background-color,color,transform,box-shadow] duration-150 active:scale-[0.97] ${
                     selected
-                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                      : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground-secondary)] hover:bg-[var(--background)]"
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_2px_10px_-4px_rgba(15,82,255,0.28)]"
+                      : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground-secondary)] hover:-translate-y-[1px] hover:bg-[var(--background)]"
                   }`}
                 >
                   {opt.label}
@@ -500,7 +501,7 @@ export default function ConfirmPage() {
 
       {/* Split-Screen Audit Desk */}
       {activeQuote && !showBill ? (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div key={activeQuote.id} className="wm-panel-enter grid gap-6 lg:grid-cols-12">
           <div data-gsap="hero" className="lg:col-span-5">
             <PreviewViewer urls={activeQuote.previewUrls} label={activeQuote.sourceName} />
           </div>
@@ -538,7 +539,7 @@ export default function ConfirmPage() {
       ) : null}
 
       {showBill && bill ? (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div key="bill" className="wm-panel-enter grid gap-6 lg:grid-cols-12">
           <div data-gsap="hero" className="lg:col-span-5">
             <PreviewViewer urls={bill.previewUrls} label={bill.sourceName} />
           </div>

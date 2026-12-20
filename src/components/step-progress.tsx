@@ -24,22 +24,22 @@ export function StepProgress({ current }: StepProgressProps) {
           <React.Fragment key={step.id}>
             <li className="flex items-center gap-1.5">
               <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] tabular-nums transition-colors ${
+                className={`flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] tabular-nums transition-[background-color,color,transform] duration-200 ${
                   isDone
-                    ? "bg-[var(--status-solid)] text-white"
+                    ? "wm-pop bg-[var(--status-solid)] text-white"
                     : isCurrent
-                      ? "bg-[var(--accent)] text-white"
+                      ? "wm-step-pulse bg-[var(--accent)] text-white"
                       : "bg-[var(--surface-subtle)] text-[var(--foreground-muted)]"
                 }`}
               >
                 {isDone ? <Check className="h-3 w-3" strokeWidth={2.4} /> : step.id}
               </span>
               <span
-                className={
+                className={`transition-colors duration-200 ${
                   isCurrent
                     ? "text-[var(--foreground)]"
                     : "text-[var(--foreground-muted)]"
-                }
+                }`}
               >
                 {step.label}
               </span>
@@ -47,10 +47,14 @@ export function StepProgress({ current }: StepProgressProps) {
             {index < STEPS.length - 1 ? (
               <span
                 aria-hidden="true"
-                className={`h-[1px] w-5 sm:w-8 ${
-                  step.id < current ? "bg-[var(--status-solid)]" : "bg-[var(--border-strong)]"
-                }`}
-              />
+                className="relative h-[1.5px] w-5 overflow-hidden rounded-full bg-[var(--border-strong)] sm:w-8"
+              >
+                <span
+                  className={`absolute inset-0 origin-left bg-[var(--status-solid)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    step.id < current ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+              </span>
             ) : null}
           </React.Fragment>
         );

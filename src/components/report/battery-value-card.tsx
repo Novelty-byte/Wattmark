@@ -30,13 +30,13 @@ export function BatteryValueCard({ data }: { data: BatteryValueResult }) {
       </div>
 
       <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-xl bg-[var(--background)] p-3.5">
+        <div className="wm-card-hover rounded-xl bg-[var(--background)] p-3.5">
           <dt className="text-[11px] text-[var(--foreground-muted)]">With battery</dt>
           <dd className="mt-1 font-mono text-lg font-semibold text-[var(--surface-ink)] tabular-nums">
             {data.paybackWithBatteryYears !== null ? `${data.paybackWithBatteryYears} yrs` : "—"}
           </dd>
         </div>
-        <div className="rounded-xl bg-[var(--background)] p-3.5">
+        <div className="wm-card-hover rounded-xl bg-[var(--background)] p-3.5">
           <dt className="text-[11px] text-[var(--foreground-muted)]">Without battery</dt>
           <dd className="mt-1 font-mono text-lg font-semibold text-[var(--surface-ink)] tabular-nums">
             {data.paybackWithoutBatteryYears !== null
@@ -44,13 +44,13 @@ export function BatteryValueCard({ data }: { data: BatteryValueResult }) {
               : "—"}
           </dd>
         </div>
-        <div className="rounded-xl bg-[var(--background)] p-3.5">
+        <div className="wm-card-hover rounded-xl bg-[var(--background)] p-3.5">
           <dt className="text-[11px] text-[var(--foreground-muted)]">Extra savings / yr</dt>
           <dd className="mt-1 font-mono text-lg font-semibold text-[var(--status-solid)] tabular-nums">
             {formatPkr(data.extraAnnualSavingsPkr)}
           </dd>
         </div>
-        <div className="rounded-xl bg-[var(--background)] p-3.5">
+        <div className="wm-card-hover rounded-xl bg-[var(--background)] p-3.5">
           <dt className="text-[11px] text-[var(--foreground-muted)]">Battery own payback</dt>
           <dd className="mt-1 font-mono text-lg font-semibold text-[var(--surface-ink)] tabular-nums">
             {data.batteryOwnPaybackYears !== null ? `${data.batteryOwnPaybackYears} yrs` : "—"}

@@ -79,7 +79,7 @@ export default function RatesPage() {
         data-gsap="hero"
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-xs text-[var(--foreground-muted)]">NAEPP export credit</p>
           <p className="mt-1.5 font-mono text-[28px] leading-none font-medium text-[var(--surface-ink)] tabular-nums">
             Rs {prosumer.nappExportRatePkrPerKwh.toFixed(2)}
@@ -88,7 +88,7 @@ export default function RatesPage() {
             Effective {prosumer.effectiveDate}
           </p>
         </div>
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-xs text-[var(--foreground-muted)]">ToU off-peak import</p>
           <p className="mt-1.5 font-mono text-[28px] leading-none font-medium text-[var(--surface-ink)] tabular-nums">
             Rs {tou.offPeakRatePkrPerKwh.toFixed(2)}
@@ -97,7 +97,7 @@ export default function RatesPage() {
             Load 5 kW and above
           </p>
         </div>
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-xs text-[var(--foreground-muted)]">ToU peak import</p>
           <p className="mt-1.5 font-mono text-[28px] leading-none font-medium text-[var(--surface-ink)] tabular-nums">
             Rs {tou.peakRatePkrPerKwh.toFixed(2)}
@@ -106,7 +106,7 @@ export default function RatesPage() {
             Fixed Rs {tou.fixedChargePkrPerKwMonth}/kW/mo
           </p>
         </div>
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="wm-card-hover rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="text-xs text-[var(--foreground-muted)]">LiFePO4 battery band</p>
           <p className="mt-1.5 font-mono text-[28px] leading-none font-medium text-[var(--surface-ink)] tabular-nums">
             Rs 49k

@@ -113,7 +113,7 @@ export default function RulesPage() {
             <li
               key={rule.id}
               data-gsap="reveal"
-              className="grid gap-3 px-5 py-5 sm:px-6 lg:grid-cols-12 lg:items-start lg:gap-6"
+              className="wm-row-hover grid gap-3 px-5 py-5 hover:bg-[var(--background)]/70 sm:px-6 lg:grid-cols-12 lg:items-start lg:gap-6"
             >
               <div className="flex items-start gap-3 lg:col-span-4">
                 <span className="mt-0.5 inline-flex h-6 min-w-[34px] items-center justify-center rounded-md bg-[var(--accent-soft)] px-1.5 font-mono text-xs font-semibold text-[var(--accent)]">

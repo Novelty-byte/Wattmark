@@ -47,7 +47,7 @@ export function BoqBreakdownCard({
           return (
             <li
               key={item.key}
-              className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-[13px]"
+              className="wm-row-hover flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-[13px] hover:bg-[var(--background)]/70"
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 {isIncluded ? (
