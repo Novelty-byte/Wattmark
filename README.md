@@ -1,4 +1,4 @@
-# Wattmark
+# Wattmark https://wattmark-virid.vercel.app/
 
 A mobile-first **solar quote & 200-unit electricity cliff auditor** for Pakistan (Banao / Express Hackathon, December 2026).
 
