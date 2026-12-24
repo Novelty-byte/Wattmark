@@ -1,0 +1,157 @@
+{
+  "id": "k-electric-tou-dec-2026-271-units",
+  "description": "Real K-Electric residential Time-of-Use bill, 271 units (229 off-peak + 42 peak). First real bill for a home that is never Protected. Confirms the ToU rates, the Rs 675/kW fixed charge, the Dec 2026 adjustments and the higher PHL surcharge.",
+  "source": "Supplied by the project owner on 2026-12-25 as a cropped image with no name, address or account number visible. Only billing figures are kept here; the image is not published in the app.",
+  "utility": "K-Electric",
+  "tariff": "Residential Time-of-Use (the tariff code is not visible on the crop)",
+  "billMonth": "2026-12",
+  "readingDate": "2026-12-04",
+  "dueDate": "2026-12-28",
+  "billChargeMode": "NORM",
+  "monthsBilled": 1,
+  "inputs": {
+    "sanctionedLoadKw": 12,
+    "sanctionedLoadNote": "INFERRED, not printed on the crop. The bill charges fixed cost on 6 kW, the recorded MDI is only 3.11 kW, and the rule is the higher of 50% of sanctioned load or MDI, so the load is 12 kW.",
+    "billedFixedKw": 6,
+    "mdiOffPeakKw": 3.11,
+    "mdiPeakKw": 0.91,
+    "unitsThisMonth": 271,
+    "offPeakUnits": 229,
+    "peakUnits": 42,
+    "history13Months": [
+      {
+        "month": "2025-12",
+        "units": 195
+      },
+      {
+        "month": "2026-01",
+        "units": 192
+      },
+      {
+        "month": "2026-02",
+        "units": 145
+      },
+      {
+        "month": "2026-03",
+        "units": 309
+      },
+      {
+        "month": "2026-04",
+        "units": 473
+      },
+      {
+        "month": "2026-05",
+        "units": 572
+      },
+      {
+        "month": "2026-06",
+        "units": 878
+      },
+      {
+        "month": "2026-07",
+        "units": 965
+      },
+      {
+        "month": "2026-08",
+        "units": 762
+      },
+      {
+        "month": "2026-09",
+        "units": 544
+      },
+      {
+        "month": "2026-10",
+        "units": 541
+      },
+      {
+        "month": "2026-11",
+        "units": 380
+      },
+      {
+        "month": "2026-12",
+        "units": 271
+      }
+    ],
+    "historyNote": "Read from small rotated print in a 720 px image, then cross-checked against the height of each printed bar. Jul 2026 (965) is the least legible.",
+    "statusPrintedOnBill": null
+  },
+  "printedLines": [
+    {
+      "id": "fixed",
+      "label": "Fixed Charges",
+      "units": 6,
+      "ratePkr": 675.0,
+      "amountPkr": 4050.0,
+      "note": "units column = billed kW"
+    },
+    {
+      "id": "variable_off_peak",
+      "label": "Variable Off Peak",
+      "units": 229,
+      "ratePkr": 34.53,
+      "amountPkr": 7907.37
+    },
+    {
+      "id": "variable_peak",
+      "label": "Variable Peak",
+      "units": 42,
+      "ratePkr": 46.85,
+      "amountPkr": 1967.7
+    },
+    {
+      "id": "qta",
+      "label": "Uniform Quarterly Adjustment",
+      "units": 36.13,
+      "ratePkr": 1.1948,
+      "amountPkr": 43.17,
+      "note": "4 of the 30 billed days fall in December: 271 x 4/30"
+    },
+    {
+      "id": "qta",
+      "label": "Uniform Quarterly Adjustment",
+      "units": 234.87,
+      "ratePkr": 0.5194,
+      "amountPkr": 121.99,
+      "note": "26 of the 30 billed days fall in November: 271 x 26/30"
+    },
+    {
+      "id": "fca",
+      "label": "FFCA",
+      "units": 271,
+      "ratePkr": 2.86,
+      "amountPkr": 775.06,
+      "note": "forward-looking fuel charge, billed on this month's own units"
+    },
+    {
+      "id": "phl_surcharge",
+      "label": "Additional Surcharge (PHL)",
+      "units": 271,
+      "ratePkr": 3.23,
+      "amountPkr": 875.33
+    }
+  ],
+  "printedTotals": {
+    "electricityCharges": 15740.62,
+    "electricityDutyPkr": 175.36,
+    "salesTaxPkr": 2864.88,
+    "muctKmcPkr": 40.0,
+    "taxesAndDuties": 3080.24,
+    "currentMonthCharges": 18820.86,
+    "previousDuesPkr": -0.06,
+    "payableWithinDueDatePkr": 18821,
+    "latePaymentSurcharge5PercentPkr": 787.03,
+    "latePaymentSurcharge10PercentPkr": 1574.06
+  },
+  "formulaThatReproducesIt": "See tariffs.json billFormulaKElectricToU. Every printed line and total is reproduced to the paisa.",
+  "tolerancePkr": 0.01,
+  "expectedR8": {
+    "eligible": false,
+    "status": "not_eligible",
+    "reason": "Time-of-Use homes (5 kW and above) are never Protected, even in months under 200 units"
+  },
+  "notCovered": [
+    "The unprotected slab table for homes under 5 kW (this is a Time-of-Use bill)",
+    "Net billing",
+    "Ex-WAPDA DISCO bill layout"
+  ]
+}

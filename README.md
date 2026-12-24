@@ -20,19 +20,20 @@ Wattmark reads the raw WhatsApp solar quote PDF/photo an installer sends you and
 - **Client-side document prep:** `pdfjs-dist` renders up to 4 PDF pages directly in the browser (using local `/pdf.worker.min.mjs`), and `browser-image-compression` resizes images to ~1,568 px long edge so uploads stay well below serverless body limits.
 - **Vision extraction (`POST /api/extract`):** Uses the official `@google/genai` SDK with strict JSON schema output (`responseMimeType: "application/json"`, `responseJsonSchema`), `429` retry with backoff, JSON-in-prompt + Zod fallback, 3.5 MB body cap, in-memory per-IP hourly limit, daily total cap, and zero request-body logging.
 - **Mandatory human confirm gate (`/confirm`):** Nothing calculates until the user reviews extracted fields alongside verbatim `quote` snippets (missing, unclear, or low-confidence fields are highlighted amber).
-- **Deterministic rule engine (`src/core/`):** Pure TypeScript functions backed by Vitest (`34/34` passing tests) and versioned datasets in `src/data/` (`tariffs.json`, `city_yields.json`, `market_bands.json`).
+- **Deterministic rule engine (`src/core/`):** Pure TypeScript functions backed by Vitest (41 tests) and versioned datasets in `src/data/` (`tariffs.json`, `city_yields.json`, `market_bands.json`).
 - **Guarded explanation (`POST /api/explain`):** Optional rewrite of the plain-language summary. Rejects any output containing a number not present in the deterministic `Findings` object (1 retry) and automatically falls back to deterministic template sentences.
 - **Export & sharing:** One-tap **Copy for WhatsApp** Negotiation Card, Mode B Cliff summary copy, and a clean `@media print` 1-page PDF/print checklist.
 
 ---
 
-## Motion & Interactive Craft
+## Interface
 
-All animations use compositor-only transforms/opacity and respect `prefers-reduced-motion`:
+Built to read like an electricity bill someone has gone over with a marker: ruled sheets, units × rate = amount, and one yellow stroke per screen on the figure that decides things.
 
-- **Navigation continuity:** GSAP-sliding active pill indicator in the desktop sidebar, sliding top bar on mobile bottom tabs, animated mobile drawer + backdrop, scroll-reactive header elevation, topbar title cross-fades, scribble route transitions (skipped when clicking the current route), and a `ScrollTrigger` reading-progress rail.
-- **Interactive hero meter:** Live 200-unit cliff scrubber with animated counter & charge bar, 200-unit threshold tick, cliff-crossing jolt (`≤200` → `>200`), sliding preset selector pill, pointer-tracking spotlight sheen, and hover-focus CY2026 rate-gap bars.
-- **Workspace micro-interactions:** Sliding segmented mode switcher, animated dropzone drag feedback, document/tab panel cross-fades, pulsing active step indicator, `AnimatedNumber` KPI count-ups on `/report`, energy-balance bar fills, active row indicators, card hover lifts, and copy confirmation pops.
+- **Colours come from the logo:** navy for actions and data, bolt yellow for the marker, green and red only for a state. No gradients, glows or decorative shadows. Tokens live in `src/app/globals.css`.
+- **One container:** `src/components/ui/sheet.tsx` (`Sheet`, `SheetHeader`, `Statement`, `StatementRow`, `Segmented`). Sections inside a sheet are split by hairlines, not by more boxes.
+- **Live bill on the home page:** the slider is the chart's own x-axis, and every line under it comes from the rule engine (`workedBillLines`).
+- **Motion:** the blue scribble between pages, the marker stroke, and totals that count to a new value. All of it respects `prefers-reduced-motion`.
 
 ---
 
@@ -56,12 +57,12 @@ All animations use compositor-only transforms/opacity and respect `prefers-reduc
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Overview, interactive **200-unit cliff & CY2026 rate gap meter**, instant sample report buttons |
+| `/` | Overview, live bill for homes under and above 5 kW, the three real-bill checks, instant sample reports |
 | `/upload` | Mode A (1–3 quotes + bill) & Mode B (bill photo or 12-number manual entry) |
-| `/confirm` | Split-screen document viewer, verbatim `quote` snippets, amber review gate & 3 reality questions |
-| `/report` | Audit Report (Recharts payback chart, energy fit, BOQ add-ons, battery card, showdown, Negotiation Card, Cliff Shield) |
-| `/rates` | Read-only CY2026 NEPRA slabs, PVGIS yields (animated bars), market bands & source links |
-| `/rules` | Reference ledger of `R1–R9` formulas and thresholds |
+| `/confirm` | Document beside its figures, verbatim `quote` snippets, amber review flags & 3 questions about the home |
+| `/report` | Quote report (comparison, payback chart, findings, missing items, battery, WhatsApp message) and bill report (200-unit limit, or peak use for Time-of-Use homes) |
+| `/rates` | CY2026 NEPRA slabs, charges added on top, real-bill checks, PVGIS yields, market bands & source links |
+| `/rules` | What each of `R1–R9` protects you from and what gets flagged, in plain words |
 | `/api/extract` | Server-side Gemini Vision extraction endpoint (rate-limited, 3.5 MB cap, no logging) |
 | `/api/explain` | Optional number-guarded plain-language summary endpoint with template fallback |
 
@@ -73,7 +74,7 @@ All animations use compositor-only transforms/opacity and respect `prefers-reduc
 - **Google Gemini image processing caveat:** Uploaded images are sent to Google's Gemini API to be read. On the free Gemini tier, Google's terms state it may use submitted content (including images) to improve its products and human reviewers may read it. The upload screen instructs users to cover or crop personal details first — or use manual entry / synthetic samples.
 - **Not engineering advice:** Wattmark is a buyer second-opinion tool, not a certified electrical engineering sign-off, roof inspection, or utility bill guarantee.
 - **Data provenance & known limits (as of 13 Dec 2026):**
-  - `src/data/tariffs.json`: Read from NEPRA TRF-100 (`S.R.O. 279(I)/2026`), Prosumer Regulations (`S.R.O. 251(I)/2026`), `S.R.O. 1330(I)/2026`, and matched to two real K-Electric bills (98 units Nov 2026 and 131 units Oct 2026, confirming both protected tiers, fixed charges, QTA, PHL, duty, 18% GST, and MUCT). Unprotected billing, net-billing bills, and DISCO bill layouts remain unconfirmed on real bills.
+  - `src/data/tariffs.json`: Read from NEPRA TRF-100 (`S.R.O. 279(I)/2026`), Prosumer Regulations (`S.R.O. 251(I)/2026`), `S.R.O. 1330(I)/2026`, and matched to the paisa on three real K-Electric bills: 98 units (Nov 2026) and 131 units (Oct 2026), both Protected, and 271 units (Dec 2026), Time-of-Use. Together they confirm both Protected tiers, the Time-of-Use peak, off-peak and fixed charges, QTA, FFCA, PHL (Rs 0.43 Protected, Rs 3.23 otherwise), duty, 18% GST, and MUCT up to 300 units. Unprotected slab billing under 5 kW, net-billing bills, and DISCO bill layouts remain unconfirmed on real bills.
   - `src/data/city_yields.json`: Computed from EU PVGIS v5.3 API across 7 Pakistani cities (spot-checked against Global Solar Atlas).
   - `src/data/market_bands.json`: Compiled from public retail price lists (low-to-medium confidence; `green_meter_fee` spans a wide range).
   - **Rule-change risk:** The 200-unit rule is marked *"Rule as of 2026-12-13"*; the government has announced changes intended for January 2027, and NAEPP export rates are set per calendar year.
@@ -104,6 +105,6 @@ npm run dev
 ```bash
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint
-npm test            # vitest run (34 tests across 5 suites)
+npm test            # vitest run (41 tests across 5 files)
 npm run build       # next build
 ```

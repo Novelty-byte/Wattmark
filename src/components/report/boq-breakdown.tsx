@@ -1,110 +1,52 @@
 import React from "react";
-import { AlertCircle, CheckCircle2, HelpCircle } from "lucide-react";
+import { Check, CircleHelp, X } from "lucide-react";
 import type { MissingBoqSummary } from "@/core/types";
+import { Sheet, SheetHeader } from "@/components/ui/sheet";
+import { formatPkr } from "@/lib/format";
 
-function formatPkr(val: number): string {
-  return `Rs ${Math.round(val).toLocaleString("en-PK")}`;
-}
-
-export function BoqBreakdownCard({
-  summary,
-  quotedPricePkr,
-}: {
-  summary: MissingBoqSummary;
-  quotedPricePkr: number | null;
-}) {
+export function BoqBreakdownCard({ summary }: { summary: MissingBoqSummary }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
-        <div>
-          <h3 className="text-[15px] font-semibold text-[var(--surface-ink)]">
-            Mandatory safety &amp; hidden-cost BOQ (R5)
-          </h3>
-          <p className="mt-0.5 text-xs text-[var(--foreground-secondary)]">
-            {summary.includedCount}/6 items included ·{" "}
-            {summary.missingOrUnclearCount > 0
-              ? `est. +${formatPkr(summary.missingMinPkr)}–${formatPkr(summary.missingMaxPkr)} add-on`
-              : "no missing-item add-on estimated"}
-          </p>
-        </div>
-        {summary.trueAllInCostMinPkr !== null && summary.trueAllInCostMaxPkr !== null ? (
-          <div className="text-right">
-            <p className="text-[11px] text-[var(--foreground-muted)]">True All-In Cost</p>
-            <p className="font-mono text-sm font-semibold text-[var(--surface-ink)] tabular-nums">
-              {formatPkr(summary.trueAllInCostMinPkr)}
-              {summary.missingMaxPkr > 0
-                ? ` – ${formatPkr(summary.trueAllInCostMaxPkr)}`
-                : ""}
-            </p>
-          </div>
-        ) : null}
-      </div>
-
-      <ul className="divide-y divide-[var(--border)]">
+    <Sheet>
+      <SheetHeader
+        title="Safety and hidden-cost items"
+        note={`${summary.includedCount} of 6 are in the quote`}
+      />
+      <ul className="divide-y divide-line text-[14px]">
         {summary.items.map((item) => {
-          const isIncluded = item.status === "included";
-          const isMissing = item.status === "missing";
+          const included = item.status === "included";
+          const missing = item.status === "missing";
           return (
-            <li
-              key={item.key}
-              className="wm-row-hover flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-[13px] hover:bg-[var(--background)]/70"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
-                {isIncluded ? (
-                  <CheckCircle2
-                    className="h-4 w-4 shrink-0 text-[var(--status-solid)]"
-                    strokeWidth={1.8}
-                  />
-                ) : isMissing ? (
-                  <AlertCircle
-                    className="h-4 w-4 shrink-0 text-[var(--status-red)]"
-                    strokeWidth={1.8}
-                  />
-                ) : (
-                  <HelpCircle
-                    className="h-4 w-4 shrink-0 text-[var(--status-amber)]"
-                    strokeWidth={1.8}
-                  />
-                )}
-                <div className="min-w-0">
-                  <p className="font-medium text-[var(--surface-ink)]">
-                    {item.label}
-                    {item.critical && !isIncluded ? (
-                      <span className="ml-2 rounded bg-[var(--status-red-bg)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-red)]">
-                        Critical
-                      </span>
-                    ) : null}
-                  </p>
-                  <p className="text-[11px] text-[var(--foreground-muted)]">
-                    Confidence: {item.confidence}
-                  </p>
-                </div>
-              </div>
-
-              <div className="text-right font-mono text-xs tabular-nums">
-                {isIncluded ? (
-                  <span className="text-[var(--status-solid)]">Included</span>
-                ) : (
-                  <span className={isMissing ? "text-[var(--status-red)]" : "text-[var(--status-amber)]"}>
-                    +{formatPkr(item.addOnMinPkr)}–{formatPkr(item.addOnMaxPkr)}
-                  </span>
-                )}
+            <li key={item.key} className="flex items-start gap-3 px-4 py-2.5 sm:px-5">
+              {included ? (
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-good" strokeWidth={2.4} />
+              ) : missing ? (
+                <X className="mt-0.5 h-4 w-4 shrink-0 text-bad" strokeWidth={2.4} />
+              ) : (
+                <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-warn" strokeWidth={2} />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="leading-snug font-medium text-ink">
+                  {included ? item.label.replace(/\s*\([^)]*\)/g, "") : item.label}
+                </p>
+                <p className={included ? "sr-only" : "text-[13px] leading-snug text-ink-3"}>
+                  {included
+                    ? "In the quote"
+                    : `${missing ? "Missing" : "Unclear"}${item.critical ? ", critical for safety" : ""}. Adds ${formatPkr(item.addOnMinPkr)}–${Math.round(item.addOnMaxPkr).toLocaleString("en-PK")}, ${item.confidence.toLowerCase()} confidence.`}
+                </p>
               </div>
             </li>
           );
         })}
       </ul>
-
-      {quotedPricePkr !== null && summary.missingOrUnclearCount > 0 ? (
-        <div className="border-t border-[var(--border)] bg-[var(--background)] px-5 py-3 text-xs text-[var(--foreground-secondary)] tabular-nums">
-          Quoted headline {formatPkr(quotedPricePkr)} + missing items midpoint{" "}
-          {formatPkr(summary.missingMidpointPkr)} ={" "}
-          <span className="font-mono font-semibold text-[var(--surface-ink)]">
-            {formatPkr(summary.trueAllInCostMidpointPkr ?? quotedPricePkr)}
-          </span>{" "}
-          true all-in estimate.
-        </div>
+      {summary.missingOrUnclearCount > 0 ? (
+        <p className="flex items-baseline justify-between gap-3 border-t border-line bg-sunken px-4 py-2.5 text-[14px] font-semibold text-ink sm:px-5">
+          Likely extra cost
+          <span className="text-right">
+            {formatPkr(summary.missingMinPkr)}–
+            {Math.round(summary.missingMaxPkr).toLocaleString("en-PK")}
+          </span>
+        </p>
       ) : null}
-    </div>
+    </Sheet>
   );
 }

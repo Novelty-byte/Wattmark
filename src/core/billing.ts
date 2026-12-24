@@ -1,5 +1,5 @@
 import { tariffs, MODEL_ASSUMPTIONS } from "@/core/data";
-import type { KElectricBillBreakdown, MonthBillResult } from "@/core/types";
+import type { KElectricBillBreakdown, MonthBillResult, WorkedBillLine } from "@/core/types";
 
 function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -127,8 +127,122 @@ export function billDomesticMonth(
 }
 
 /**
+ * The base charge as printed-bill lines (quantity x rate = amount), so a screen can show its working.
+ * `peakUnits` is only used for Time-of-Use; without it the default off-peak share is assumed.
+ */
+export function workedBillLines(
+  units: number,
+  sanctionedLoadKw: number,
+  status: "protected" | "unprotected" | "lifeline" | "tou",
+  peakUnits?: number,
+): WorkedBillLine[] {
+  const line = (
+    id: string,
+    label: string,
+    quantity: number,
+    unit: WorkedBillLine["unit"],
+    ratePkr: number,
+  ): WorkedBillLine => ({
+    id,
+    label,
+    quantity: round2(quantity),
+    unit,
+    ratePkr,
+    amountPkr: round2(quantity * ratePkr),
+  });
+
+  if (status === "tou" || isToUConsumer(sanctionedLoadKw)) {
+    const tou = tariffs.domesticSanctionedLoad5kwAndAbove;
+    const peak = Math.min(
+      units,
+      peakUnits ?? units * (1 - MODEL_ASSUMPTIONS.touOffPeakDefaultLoadShare),
+    );
+    return [
+      line("fixed", "Fixed charge", sanctionedLoadKw * 0.5, "kW", tou.fixedChargePkrPerKwMonth),
+      line("off_peak", "Off-peak units", units - peak, "units", tou.offPeakRatePkrPerKwh),
+      line("peak", "Peak units", peak, "units", tou.peakRatePkrPerKwh),
+    ];
+  }
+
+  const slabs = tariffs.domesticSlabsSanctionedLoadUpTo5kw;
+  if (status === "lifeline") {
+    const slab =
+      slabs.lifeline.find((s) => units >= s.minUnits && units <= s.maxUnits) ??
+      slabs.lifeline[slabs.lifeline.length - 1];
+    return [line("lifeline", "All units, Lifeline", units, "units", slab.ratePkrPerKwh)];
+  }
+
+  if (status === "protected") {
+    const [first, second] = slabs.protected;
+    const reached = units > first.maxUnits ? second : first;
+    const lines = [
+      line("fixed", "Fixed charge", sanctionedLoadKw, "kW", reached.fixedChargePkrPerKwMonth),
+      line("tier1", `Units 1–${first.maxUnits}`, Math.min(units, first.maxUnits), "units", first.ratePkrPerKwh),
+    ];
+    if (units > first.maxUnits) {
+      lines.push(
+        line("tier2", `Units ${second.minUnits}–${second.maxUnits}`, units - first.maxUnits, "units", second.ratePkrPerKwh),
+      );
+    }
+    return lines;
+  }
+
+  const band =
+    slabs.unprotected.find((s) => units >= s.minUnits && units <= s.maxUnits) ??
+    (units === 0 ? slabs.unprotected[0] : slabs.unprotected[slabs.unprotected.length - 1]);
+  return [
+    line("fixed", "Fixed charge", sanctionedLoadKw, "kW", band.fixedChargePkrPerKwMonth),
+    line("all", "All units, one rate", units, "units", band.ratePkrPerKwh),
+  ];
+}
+
+/** Everything below the energy lines is the same on every K-Electric residential bill. */
+function finishKElectricBill(lines: {
+  fixedPkr: number;
+  variablePkr: number;
+  qtaPkr: number;
+  fcaPkr: number;
+  units: number;
+  phlRatePkr: number;
+  previousDuesPkr?: number;
+}): KElectricBillBreakdown {
+  const fees = tariffs.taxesAndFees;
+  const phlPkr = round2(lines.units * lines.phlRatePkr);
+  const electricityChargesPkr = round2(
+    lines.fixedPkr + lines.variablePkr + lines.qtaPkr + lines.fcaPkr + phlPkr,
+  );
+  const electricityDutyPkr = round2(
+    (electricityChargesPkr - lines.fixedPkr) * (fees.electricityDutyPercent.value / 100),
+  );
+  const salesTaxPkr = round2(
+    (electricityChargesPkr + electricityDutyPkr) * (fees.gstPercent.value / 100),
+  );
+  const muctPkr =
+    fees.municipalChargeKMC.bands.find((b) => lines.units <= b.maxUnits)?.amountPkr ?? 0;
+  const taxesAndDutiesPkr = round2(electricityDutyPkr + salesTaxPkr);
+  const currentMonthChargesPkr = round2(electricityChargesPkr + taxesAndDutiesPkr + muctPkr);
+
+  return {
+    fixedPkr: lines.fixedPkr,
+    variablePkr: lines.variablePkr,
+    qtaPkr: lines.qtaPkr,
+    fcaPkr: lines.fcaPkr,
+    phlPkr,
+    electricityChargesPkr,
+    electricityDutyPkr,
+    salesTaxPkr,
+    muctPkr,
+    taxesAndDutiesPkr,
+    currentMonthChargesPkr,
+    payableWithinDueDatePkr: Math.round(currentMonthChargesPkr + (lines.previousDuesPkr ?? 0)),
+    latePaymentSurcharge5Pkr: round2(electricityChargesPkr * 0.05),
+    latePaymentSurcharge10Pkr: round2(electricityChargesPkr * 0.1),
+  };
+}
+
+/**
  * Reproduces K-Electric A1-R bill line-by-line per tariffs.json billFormulaKElectricA1R.
- * Verified to the paisa against the real Nov 2026 (98 units) and Oct 2026 (131 units) bills.
+ * Verified to the paisa against the real Oct 2026 (131 units) and Nov 2026 (98 units) bills.
  */
 export function billKElectricA1R(params: {
   sanctionedLoadKw: number;
@@ -140,43 +254,46 @@ export function billKElectricA1R(params: {
   previousDuesPkr?: number;
 }): KElectricBillBreakdown {
   const base = billDomesticMonth(params.units, params.sanctionedLoadKw, params.status);
-  const phlRate = tariffs.taxesAndFees.additionalSurchargePHL.value;
-  const dutyRate = tariffs.taxesAndFees.electricityDutyPercent.value / 100;
-  const gstRate = tariffs.taxesAndFees.gstPercent.value / 100;
-
-  const qtaPkr = round2(params.units * params.qtaRatePerKwh);
-  const fcaPkr = round2(params.fcaUnits * params.fcaRatePerKwh);
-  const phlPkr = round2(params.units * phlRate);
-
-  const electricityChargesPkr = round2(
-    base.fixedPkr + base.energyPkr + qtaPkr + fcaPkr + phlPkr,
-  );
-  const electricityDutyPkr = round2((electricityChargesPkr - base.fixedPkr) * dutyRate);
-  const salesTaxPkr = round2((electricityChargesPkr + electricityDutyPkr) * gstRate);
-  const muctPkr = params.units > 100 ? 20 : 0;
-
-  const taxesAndDutiesPkr = round2(electricityDutyPkr + salesTaxPkr);
-  const currentMonthChargesPkr = round2(electricityChargesPkr + taxesAndDutiesPkr + muctPkr);
-  const payableWithinDueDatePkr = Math.round(
-    currentMonthChargesPkr + (params.previousDuesPkr ?? 0),
-  );
-
-  return {
+  const phl = tariffs.taxesAndFees.additionalSurchargePHL;
+  return finishKElectricBill({
     fixedPkr: base.fixedPkr,
     variablePkr: base.energyPkr,
-    qtaPkr,
-    fcaPkr,
-    phlPkr,
-    electricityChargesPkr,
-    electricityDutyPkr,
-    salesTaxPkr,
-    muctPkr,
-    taxesAndDutiesPkr,
-    currentMonthChargesPkr,
-    payableWithinDueDatePkr,
-    latePaymentSurcharge5Pkr: round2(electricityChargesPkr * 0.05),
-    latePaymentSurcharge10Pkr: round2(electricityChargesPkr * 0.1),
-  };
+    qtaPkr: round2(params.units * params.qtaRatePerKwh),
+    fcaPkr: round2(params.fcaUnits * params.fcaRatePerKwh),
+    units: params.units,
+    phlRatePkr: params.status === "unprotected" ? phl.unprotectedValue : phl.protectedValue,
+    previousDuesPkr: params.previousDuesPkr,
+  });
+}
+
+/**
+ * Reproduces a K-Electric residential Time-of-Use bill per tariffs.json billFormulaKElectricToU.
+ * Verified to the paisa against the real Dec 2026 bill (229 off-peak + 42 peak units).
+ */
+export function billKElectricToU(params: {
+  sanctionedLoadKw: number;
+  mdiKw?: number;
+  offPeakUnits: number;
+  peakUnits: number;
+  /** Two lines when the billing cycle crosses a quarter, because the units are split by day. */
+  qtaLines: Array<{ units: number; ratePerKwh: number }>;
+  fcaRatePerKwh: number;
+  previousDuesPkr?: number;
+}): KElectricBillBreakdown {
+  const units = params.offPeakUnits + params.peakUnits;
+  const base = billDomesticMonth(units, params.sanctionedLoadKw, "tou", {
+    offPeakShare: units > 0 ? params.offPeakUnits / units : 1,
+    mdiKw: params.mdiKw,
+  });
+  return finishKElectricBill({
+    fixedPkr: base.fixedPkr,
+    variablePkr: base.energyPkr,
+    qtaPkr: round2(params.qtaLines.reduce((sum, q) => sum + round2(q.units * q.ratePerKwh), 0)),
+    fcaPkr: round2(units * params.fcaRatePerKwh),
+    units,
+    phlRatePkr: tariffs.taxesAndFees.additionalSurchargePHL.unprotectedValue,
+    previousDuesPkr: params.previousDuesPkr,
+  });
 }
 
 /**

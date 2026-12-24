@@ -173,6 +173,7 @@ export const BILL_FIELDS: Array<{
     ],
   },
   { name: "current_units", label: "Units this month", placeholder: "e.g. 194", kind: "number", critical: true },
+  { name: "peak_units", label: "Peak units (Time-of-Use only)", placeholder: "If listed", kind: "number" },
   { name: "current_bill_pkr", label: "Current bill (PKR)", placeholder: "e.g. 4160", kind: "number" },
 ];
 
@@ -209,6 +210,7 @@ const ALL_NAMES: ExtractFieldName[] = [
   "sanctioned_load_kw",
   "phase",
   "current_units",
+  "peak_units",
   "current_bill_pkr",
   "monthly_units_history",
 ];

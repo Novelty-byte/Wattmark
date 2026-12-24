@@ -1,6 +1,6 @@
 import { billDomesticMonth } from "@/core/billing";
 import { MODEL_ASSUMPTIONS, tariffs } from "@/core/data";
-import type { CliffResult, MonthlyUnitRecord, RuleResult } from "@/core/types";
+import type { BillHistory, CliffResult, MonthlyUnitRecord, RuleResult } from "@/core/types";
 
 function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -11,6 +11,8 @@ export interface CliffInput {
   phase: "single" | "three" | null;
   currentUnits: number | null;
   monthlyUnitsHistory: MonthlyUnitRecord[];
+  /** Status read from the bill. A printed Time-of-Use status settles eligibility without the load. */
+  statusPrinted?: BillHistory["statusPrinted"];
   /** Optional usage to price the 6-month breach lock window (defaults to breach at threshold + 5). */
   hypotheticalBreachUnits?: number;
 }
@@ -33,8 +35,12 @@ export function evaluateCliff(input: CliffInput): CliffResult {
   const unprotected201 = billDomesticMonth(maxUnits + 1, loadForExample, "unprotected");
   const singleUnitJumpEnergyPkr = round2(unprotected201.energyPkr - protected200.energyPkr);
 
+  const minToULoadKw = ruleCfg.eligibility.sanctionedLoadKwMustBeBelow;
+  const loadUnknown = input.sanctionedLoadKw === null || !Number.isFinite(input.sanctionedLoadKw);
+  const printedToU = loadUnknown && input.statusPrinted === "tou";
+
   // Missing sanctioned load -> explicit cannot_check
-  if (input.sanctionedLoadKw === null || !Number.isFinite(input.sanctionedLoadKw)) {
+  if (!printedToU && (input.sanctionedLoadKw === null || !Number.isFinite(input.sanctionedLoadKw))) {
     const rule: RuleResult = {
       id: "R8",
       title: "200-unit Protected cliff check",
@@ -72,15 +78,17 @@ export function evaluateCliff(input: CliffInput): CliffResult {
   }
 
   // Eligibility gate: >= 5 kW is Time-of-Use and can NEVER be Protected.
-  if (input.sanctionedLoadKw >= ruleCfg.eligibility.sanctionedLoadKwMustBeBelow) {
-    const reason = `Sanctioned load ${input.sanctionedLoadKw} kW is billed Time-of-Use and cannot qualify for Protected status.`;
+  if (input.sanctionedLoadKw === null || printedToU || input.sanctionedLoadKw >= minToULoadKw) {
+    const reason = printedToU
+      ? "Your bill is Time-of-Use, which cannot qualify for Protected status."
+      : `Sanctioned load ${input.sanctionedLoadKw} kW is billed Time-of-Use and cannot qualify for Protected status.`;
     const rule: RuleResult = {
       id: "R8",
       title: "200-unit Protected cliff check",
       state: "looks_solid",
       tone: "muted",
-      quoteValue: `${input.sanctionedLoadKw} kW load (ToU)`,
-      benchmarkValue: `Below ${ruleCfg.eligibility.sanctionedLoadKwMustBeBelow} kW required`,
+      quoteValue: printedToU ? "Time-of-Use bill" : `${input.sanctionedLoadKw} kW load (ToU)`,
+      benchmarkValue: `Below ${minToULoadKw} kW required`,
       summary: `This rule does not apply to you. ${reason}`,
     };
     return {

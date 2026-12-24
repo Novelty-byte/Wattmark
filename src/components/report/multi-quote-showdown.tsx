@@ -1,11 +1,11 @@
 import React from "react";
 import type { QuoteComparisonResult } from "@/core/types";
+import { Sheet, SheetHeader } from "@/components/ui/sheet";
+import { formatPkr } from "@/lib/format";
 
-function formatPkr(val: number | null): string {
-  if (val === null) return "—";
-  return `Rs ${Math.round(val).toLocaleString("en-PK")}`;
-}
+const money = (value: number | null) => (value === null ? "Not known" : formatPkr(value));
 
+/** Quotes ranked on the same basis. The table is also how you choose which quote to read about. */
 export function MultiQuoteShowdown({
   comparison,
   selectedQuoteId,
@@ -15,81 +15,64 @@ export function MultiQuoteShowdown({
   selectedQuoteId: string;
   onSelectQuote: (id: string) => void;
 }) {
-  if (comparison.rankings.length < 2) return null;
-
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-      <div className="border-b border-[var(--border)] px-5 py-4">
-        <h3 className="text-[15px] font-semibold text-[var(--surface-ink)]">
-          Normalized multi-quote showdown (R7)
-        </h3>
-        <p className="mt-0.5 text-xs text-[var(--foreground-secondary)]">
-          {comparison.rule.summary}
-        </p>
-      </div>
+    <Sheet>
+      <SheetHeader
+        title="Quotes on the same footing"
+        note="Ranked on all-in cost, safety items and five-year result. Choose one to read its report."
+      />
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-[var(--background)] text-xs text-[var(--foreground-muted)]">
-            <tr>
-              <th className="px-5 py-2.5 font-medium">Quote</th>
-              <th className="px-4 py-2.5 text-right font-medium">Headline</th>
-              <th className="px-4 py-2.5 text-right font-medium">True All-In (mid)</th>
-              <th className="px-4 py-2.5 text-right font-medium">Safety BOQ</th>
-              <th className="px-4 py-2.5 text-right font-medium">Payback</th>
-              <th className="px-5 py-2.5 text-right font-medium">5-yr net</th>
+        <table className="w-full text-left whitespace-nowrap sm:min-w-[720px] text-[14px]">
+          <thead className="bg-sunken text-[13px] text-ink-3">
+            <tr className="border-b border-line">
+              <th className="px-4 py-2 font-medium sm:px-5">Quote</th>
+              <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">Quoted</th>
+              <th className="px-3 py-2 text-right font-medium">All-in cost</th>
+              <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">Safety items</th>
+              <th className="py-2 pr-4 pl-3 text-right font-medium sm:pr-3">Payback</th>
+              <th className="hidden px-5 py-2 text-right font-medium sm:table-cell">After 5 years</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--border)] text-[13px] tabular-nums">
+          <tbody className="divide-y divide-line">
             {comparison.rankings.map((row) => {
               const active = row.quoteId === selectedQuoteId;
               return (
                 <tr
                   key={row.quoteId}
-                  onClick={() => onSelectQuote(row.quoteId)}
-                  className={`wm-row-hover cursor-pointer ${
-                    active
-                      ? "bg-[var(--accent-soft)]/70 shadow-[inset_3px_0_0_var(--accent)]"
-                      : "hover:bg-[var(--background)]"
-                  }`}
+                  className={`transition-colors duration-150 ${active ? "bg-accent-soft" : "hover:bg-sunken"}`}
                 >
-                  <td className="px-5 py-3">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] font-semibold ${
-                          row.rank === 1
-                            ? "bg-[var(--status-solid)] text-white"
-                            : "bg-[var(--surface-subtle)] text-[var(--foreground-secondary)]"
-                        }`}
-                      >
-                        {row.rank}
-                      </span>
-                      <span className="font-medium text-[var(--surface-ink)]">
-                        {row.label}
-                      </span>
-                    </div>
+                  <th scope="row" className="p-0 font-semibold">
+                    <label className="flex cursor-pointer items-center gap-3 px-4 py-3 whitespace-normal sm:px-5">
+                      <input
+                        type="radio"
+                        name="quote"
+                        checked={active}
+                        onChange={() => onSelectQuote(row.quoteId)}
+                        className="h-4 w-4 accent-[var(--accent)]"
+                      />
+                      {row.rank}. {row.label}
+                    </label>
+                  </th>
+                  <td className="hidden px-3 py-3 text-right text-ink-2 sm:table-cell">{money(row.quotedPricePkr)}</td>
+                  <td className="px-3 py-3 text-right font-semibold">
+                    {money(row.trueAllInCostMidpointPkr)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[var(--foreground-secondary)]">
-                    {formatPkr(row.quotedPricePkr)}
+                  <td className="hidden px-3 py-3 text-right sm:table-cell">
+                    {row.safetyScore} of {row.safetyTotal}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono font-medium text-[var(--surface-ink)]">
-                    {formatPkr(row.trueAllInCostMidpointPkr)}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono text-[var(--foreground-secondary)]">
-                    {row.safetyScore}/{row.safetyTotal}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono text-[var(--surface-ink)]">
+                  <td className="py-3 pr-4 pl-3 text-right sm:pr-3">
                     {row.realisticPaybackYears !== null
-                      ? `${row.realisticPaybackYears} yrs`
-                      : "—"}
+                      ? `${row.realisticPaybackYears} years`
+                      : "Not known"}
                   </td>
                   <td
-                    className={`px-5 py-3 text-right font-mono font-medium ${
-                      (row.fiveYearNetSavingsPkr ?? 0) >= 0
-                        ? "text-[var(--status-solid)]"
-                        : "text-[var(--status-red)]"
+                    className={`hidden px-5 py-3 text-right font-semibold sm:table-cell ${
+                      (row.fiveYearNetSavingsPkr ?? 0) < 0 ? "text-bad" : "text-good"
                     }`}
                   >
-                    {formatPkr(row.fiveYearNetSavingsPkr)}
+                    {row.fiveYearNetSavingsPkr === null
+                      ? "Not known"
+                      : `${row.fiveYearNetSavingsPkr < 0 ? "−" : "+"}${formatPkr(Math.abs(row.fiveYearNetSavingsPkr))}`}
                   </td>
                 </tr>
               );
@@ -97,6 +80,6 @@ export function MultiQuoteShowdown({
           </tbody>
         </table>
       </div>
-    </div>
+    </Sheet>
   );
 }

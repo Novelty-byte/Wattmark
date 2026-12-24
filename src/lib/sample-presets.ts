@@ -4,6 +4,7 @@ import {
   type QuoteDraft,
 } from "@/lib/audit-draft";
 import type { RealityAnswers } from "@/core/types";
+import touBill from "@/core/fixtures/k-electric-tou-dec-2026-271-units.json";
 
 export const DEFAULT_REALITY_ANSWERS: RealityAnswers = {
   occupancy: "evening_only",
@@ -48,7 +49,7 @@ export function buildSampleCaseAQuote(): QuoteDraft {
   return makeQuote(
     "sample-case-a",
     "Quote A (10.03 kW On-Grid)",
-    "Sample Case A — synthetic",
+    "Sample 10 kW quote (made up)",
     {
       system_type: { value: "on_grid", quote: "10 kW On-Grid Solar System (Net Billing)" },
       total_price_pkr: { value: "1060000", quote: "TOTAL 1,060,000" },
@@ -74,7 +75,7 @@ export function buildSampleCaseBQuote(): QuoteDraft {
   return makeQuote(
     "sample-case-b",
     "Quote B (6.0 kW Hybrid)",
-    "Sample Case B — synthetic",
+    "Sample 6 kW hybrid quote (made up)",
     {
       system_type: { value: "hybrid", quote: "6.0 kW Hybrid Solar System" },
       total_price_pkr: { value: "1150000", quote: "Grand Total PKR 1,150,000" },
@@ -149,7 +150,7 @@ export function buildSampleLahoreBill(): BillDraft {
   };
 
   return {
-    sourceName: "Sample 10 kW Lahore Bill (synthetic)",
+    sourceName: "Sample 10 kW Lahore bill (made up)",
     previewUrls: [],
     entryMethod: "manual",
     extractionMode: "manual",
@@ -226,7 +227,7 @@ export function buildSampleCaseCBill(): BillDraft {
   };
 
   return {
-    sourceName: "Sample Case C — 194 units bill (synthetic)",
+    sourceName: "Sample 194-unit bill (made up)",
     previewUrls: [],
     entryMethod: "manual",
     extractionMode: "manual",
@@ -247,5 +248,46 @@ export function buildSampleCaseCBill(): BillDraft {
       { month: "Jun 26", units: "199" },
       { month: "Jul 26", units: "194" },
     ],
+  };
+}
+
+function monthLabel(isoMonth: string): string {
+  const [year, month] = isoMonth.split("-").map(Number);
+  return `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month - 1]} ${String(year).slice(2)}`;
+}
+
+/** The real K-Electric Time-of-Use bill, figures only. The photo itself is not shipped with the app. */
+export function buildRealTouBill(): BillDraft {
+  const { inputs, printedTotals } = touBill;
+  const fields = createEmptyFields();
+  const read = (value: string, quote: string) => ({
+    value,
+    found: true,
+    confidence: "high" as const,
+    quote,
+    needsReview: false,
+  });
+  fields.disco = read("K-Electric", "K-Electric");
+  fields.tariff_category = read("Residential Time-of-Use", "Variable Peak / Variable Off Peak");
+  fields.protected_status = read("tou", "Variable Peak / Variable Off Peak");
+  fields.sanctioned_load_kw = read(
+    String(inputs.sanctionedLoadKw),
+    "Not printed. Worked out from Fixed Charges 6 x 675.00 (50% of load)",
+  );
+  fields.current_units = read(String(inputs.unitsThisMonth), "229 off peak + 42 peak");
+  fields.peak_units = read(String(inputs.peakUnits), "Variable Peak 42 x 46.85");
+  fields.current_bill_pkr = read(String(printedTotals.currentMonthCharges), "18,820.86");
+
+  return {
+    sourceName: "Real K-Electric bill, Dec 2026 (figures only)",
+    previewUrls: [],
+    entryMethod: "manual",
+    extractionMode: "manual",
+    documentType: "disco_bill",
+    confirmed: true,
+    fields,
+    monthlyUnits: inputs.history13Months
+      .slice(-12)
+      .map((m) => ({ month: monthLabel(m.month), units: String(m.units) })),
   };
 }

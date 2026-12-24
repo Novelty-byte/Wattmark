@@ -6,6 +6,8 @@ import {
   mergeExtractionResults,
   parseMonthlyUnitsHistory,
 } from "@/lib/audit-draft";
+import { buildRealTouBill } from "@/lib/sample-presets";
+import { billDraftToHistory, evaluateCliff } from "@/core";
 
 describe("audit-draft", () => {
   it("merges multi-page extraction preferring high-confidence found values", () => {
@@ -108,5 +110,14 @@ describe("audit-draft", () => {
     );
     expect(billFields.current_units.needsReview).toBe(true);
     expect(billFields.protected_status.needsReview).toBe(true);
+  });
+
+  it("carries the real Time-of-Use bill into the engine with its peak units and 12 months", () => {
+    const history = billDraftToHistory(buildRealTouBill());
+    expect(history.currentUnits).toBe(271);
+    expect(history.peakUnits).toBe(42);
+    expect(history.monthlyUnitsHistory).toHaveLength(12);
+    expect(history.monthlyUnitsHistory.reduce((sum, m) => sum + m.units, 0)).toBe(6032);
+    expect(evaluateCliff(history).status).toBe("not_eligible");
   });
 });

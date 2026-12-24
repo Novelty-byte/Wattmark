@@ -11,6 +11,7 @@ import {
   DEFAULT_REALITY_ANSWERS,
   buildSampleCaseAQuote,
   buildSampleCaseBQuote,
+  buildRealTouBill,
   buildSampleCaseCBill,
   buildSampleLahoreBill,
 } from "@/lib/sample-presets";
@@ -32,6 +33,7 @@ interface AuditStoreValue {
   setRealityAnswers: (updater: Partial<RealityAnswers>) => void;
   loadInstantQuotesComparison: () => void;
   loadInstantCaseCBill: () => void;
+  loadInstantTouBill: () => void;
   resetSession: () => void;
 }
 
@@ -119,6 +121,17 @@ export function AuditStoreProvider({ children }: { children: React.ReactNode }) 
     });
   }, []);
 
+  const loadInstantTouBill = useCallback(() => {
+    setMode("cliff_shield");
+    setBill(buildRealTouBill());
+    setRealityAnswersState({
+      occupancy: "mixed",
+      dailyOutageHours: 1,
+      meterType: "three_tou",
+      cityId: "karachi",
+    });
+  }, []);
+
   const resetSession = useCallback(() => {
     setQuotes([]);
     setBill(null);
@@ -141,6 +154,7 @@ export function AuditStoreProvider({ children }: { children: React.ReactNode }) 
         setRealityAnswers,
         loadInstantQuotesComparison,
         loadInstantCaseCBill,
+        loadInstantTouBill,
         resetSession,
       }}
     >

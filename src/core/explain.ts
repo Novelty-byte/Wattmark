@@ -1,4 +1,9 @@
+import { tariffs } from "@/core/data";
 import type { CliffResult, QuoteAuditFindings } from "@/core/types";
+
+function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}
 
 function formatPkr(val: number): string {
   return `Rs ${Math.round(val).toLocaleString("en-PK")}`;
@@ -137,7 +142,7 @@ export function buildDeterministicExplanation(findings: QuoteAuditFindings): str
   const parts: string[] = [];
 
   parts.push(
-    `${findings.label} returned ${findings.counts.redFlags} red flag(s), ${findings.counts.looksSolid} solid check(s), and ${findings.counts.cannotCheck} item(s) to verify.`,
+    `${findings.label} has ${count(findings.counts.redFlags, "red flag")}, ${count(findings.counts.looksSolid, "solid check")} and ${count(findings.counts.cannotCheck, "item")} to verify.`,
   );
 
   if (findings.missingBoq.missingOrUnclearCount > 0) {
@@ -185,7 +190,7 @@ export function buildNegotiationMessage(findings: QuoteAuditFindings): string {
     lines.push("*1. Missing / unclear BOQ & safety items:*");
     for (const item of missingItems) {
       lines.push(
-        `- ${item.label} (${item.status}) — est. ${formatPkr(item.addOnMinPkr)}–${formatPkr(item.addOnMaxPkr)}`,
+        `- ${item.label} (${item.status}), est. ${formatPkr(item.addOnMinPkr)}–${formatPkr(item.addOnMaxPkr)}`,
       );
     }
     lines.push(
@@ -193,7 +198,7 @@ export function buildNegotiationMessage(findings: QuoteAuditFindings): string {
     );
     lines.push("");
   } else {
-    lines.push("*1. BOQ & safety items:* All 6 listed — please keep gauge, brand & model numbers on the final invoice.");
+    lines.push("*1. BOQ & safety items:* All 6 listed. Please keep gauge, brand & model numbers on the final invoice.");
     lines.push("");
   }
 
@@ -223,6 +228,15 @@ export function buildNegotiationMessage(findings: QuoteAuditFindings): string {
  * Copyable WhatsApp summary for Mode B (200-Unit Cliff Shield).
  */
 export function buildCliffShareMessage(cliff: CliffResult): string {
+  if (cliff.status === "not_eligible") {
+    const tou = tariffs.domesticSanctionedLoad5kwAndAbove;
+    return [
+      `*Wattmark bill check* (rates as of ${cliff.ruleAsOf})`,
+      `Time-of-Use home${cliff.currentUnits !== null ? `, ${cliff.currentUnits} units this month` : ""}. The ${cliff.thresholdUnits}-unit Protected limit does not apply.`,
+      `Peak units cost Rs ${tou.peakRatePkrPerKwh.toFixed(2)}, off-peak Rs ${tou.offPeakRatePkrPerKwh.toFixed(2)} (before taxes & FCA).`,
+    ].join("\n");
+  }
+
   const lines: string[] = [];
   lines.push(`*Wattmark 200-Unit Cliff Check* (rule as of ${cliff.ruleAsOf})`);
   lines.push(`Status: *${cliff.status.replace("_", " ")}*`);

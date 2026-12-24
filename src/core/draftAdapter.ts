@@ -94,6 +94,7 @@ export function billDraftToHistory(draft: BillDraft): BillHistory {
     sanctionedLoadKw: toNum(f.sanctioned_load_kw.value),
     phase: toPhase(f.phase.value),
     currentUnits: toNum(f.current_units.value),
+    peakUnits: toNum(f.peak_units.value),
     currentBillPkr: toNum(f.current_bill_pkr.value),
     monthlyUnitsHistory,
   };

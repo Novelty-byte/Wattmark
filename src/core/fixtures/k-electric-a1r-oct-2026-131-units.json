@@ -1,0 +1,148 @@
+{
+  "id": "k-electric-a1r-oct-2026-131-units",
+  "description": "Real K-Electric residential bill, protected consumer, 131 units. Confirms the second protected tier (101-200 units at Rs 13.01), the Rs 300/kW fixed charge, and KMC MUCT Rs 20 for >100 units.",
+  "source": "Supplied by the project owner on 2026-12-19 (from the same household as the Nov 2026 98-unit fixture). All personal identifiers (name, address, account, contract, consumer, meter, invoice and dispatch numbers) were stripped; only billing figures are kept.",
+  "utility": "K-Electric",
+  "tariff": "A1-R",
+  "billMonth": "2026-10",
+  "issueDate": "2026-10-20",
+  "dueDate": "2026-11-03",
+  "billChargeMode": "NORM",
+  "monthsBilled": 1,
+  "inputs": {
+    "sanctionedLoadKw": 1,
+    "unitsThisMonth": 131,
+    "fcaMonth": "2026-08",
+    "fcaUnits": 157,
+    "history13Months": [
+      {
+        "month": "2025-10",
+        "units": 139
+      },
+      {
+        "month": "2025-11",
+        "units": 92
+      },
+      {
+        "month": "2025-12",
+        "units": 63
+      },
+      {
+        "month": "2026-01",
+        "units": 68
+      },
+      {
+        "month": "2026-02",
+        "units": 68
+      },
+      {
+        "month": "2026-03",
+        "units": 82
+      },
+      {
+        "month": "2026-04",
+        "units": 103
+      },
+      {
+        "month": "2026-05",
+        "units": 173
+      },
+      {
+        "month": "2026-06",
+        "units": 159
+      },
+      {
+        "month": "2026-07",
+        "units": 141
+      },
+      {
+        "month": "2026-08",
+        "units": 157
+      },
+      {
+        "month": "2026-09",
+        "units": 119
+      },
+      {
+        "month": "2026-10",
+        "units": 131
+      }
+    ],
+    "statusPrintedOnBill": "Protected"
+  },
+  "printedLines": [
+    {
+      "id": "fixed",
+      "label": "Fixed Charges",
+      "units": 1,
+      "ratePkr": 300.0,
+      "amountPkr": 300.0,
+      "note": "units column = sanctioned load in kW; 101-200 protected band uses Rs 300/kW"
+    },
+    {
+      "id": "variable_up_to_100_protected",
+      "label": "Variable Upto 100 Units (Protected)",
+      "units": 100,
+      "ratePkr": 10.54,
+      "amountPkr": 1054.0
+    },
+    {
+      "id": "variable_up_to_200_protected",
+      "label": "Variable Upto 200 Units (Protected)",
+      "units": 31,
+      "ratePkr": 13.01,
+      "amountPkr": 403.31
+    },
+    {
+      "id": "qta",
+      "label": "Uniform Quarterly Adjustment",
+      "units": 131,
+      "ratePkr": 0.5194,
+      "amountPkr": 68.04
+    },
+    {
+      "id": "fca_aug_2026",
+      "label": "FCA :Aug-26",
+      "units": 157,
+      "ratePkr": 1.1086,
+      "amountPkr": 174.05,
+      "note": "billed on August's units, not this month's"
+    },
+    {
+      "id": "phl_surcharge",
+      "label": "Additional Surcharge (PHL)",
+      "units": 131,
+      "ratePkr": 0.43,
+      "amountPkr": 56.33
+    }
+  ],
+  "printedTotals": {
+    "electricityCharges": 2055.73,
+    "electricityDutyPkr": 26.34,
+    "salesTaxPkr": 374.77,
+    "muctKmcPkr": 20.0,
+    "taxesAndDuties": 421.11,
+    "currentMonthCharges": 2476.84,
+    "previousDuesPkr": -0.97,
+    "payableWithinDueDatePkr": 2476,
+    "latePaymentSurcharge5PercentPkr": 102.79,
+    "latePaymentSurcharge10PercentPkr": 205.57
+  },
+  "formulaThatReproducesIt": "See tariffs.json billFormulaKElectricA1R. Tiered energy (100 x 10.54 + 31 x 13.01) + fixed (300 x 1 kW); duty = 1.5% x (charges - fixed); sales tax = 18% x (charges + duty); MUCT (KMC) = Rs 20.00 for >100 units; late surcharge = 5% / 10% of electricity charges; payable is rounded down/truncated to the rupee.",
+  "tolerancePkr": 0.01,
+  "expectedR8": {
+    "eligible": true,
+    "reason": "sanctioned load 1 kW is under 5 kW",
+    "status": "protected",
+    "headroomUnitsThisMonth": 69,
+    "maxUnitsInPrevious6Months": 173,
+    "monthsOver200InHistory": 0,
+    "lifeline": false,
+    "lifelineReason": "12-month maximum (173) is above 100 units"
+  },
+  "notCovered": [
+    "Unprotected billing",
+    "Net billing",
+    "Ex-WAPDA DISCO bill layout"
+  ]
+}

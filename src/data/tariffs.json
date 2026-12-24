@@ -1,5 +1,5 @@
 {
-  "status": "VERIFIED_AGAINST_NEPRA_AND_TWO_REAL_K_ELECTRIC_BILLS_NEEDS_UNPROTECTED_AND_DISCO",
+  "status": "VERIFIED_AGAINST_NEPRA_AND_THREE_REAL_K_ELECTRIC_BILLS_NEEDS_UNDER_5KW_UNPROTECTED_AND_DISCO",
   "_instructions": "Rates re-read on 2026-12-13 from NEPRA's own decision (TRF-100, 11-02-2026, S.R.O. 279(I)/2026) and matched to IESCO's tariff guide: every slab and fixed charge below agrees. Export rate (NAEPP Rs 8.13/kWh, CY2026) is confirmed in NEPRA's 7 Jan 2026 power-purchase-price decision. Rates are BASE rates; monthly FCA/FFCA, quarterly QTA, GST, electricity duty and TV fee are NOT included. The slab billing model, the adjustments in force and the tax rates are weaker (secondary sources) and are flagged individually. Compare one real protected bill and one real unprotected bill against the worked examples before the demo.",
   "effectiveFrom": "2026-02-12",
   "asOf": "2026-12-13",
@@ -61,7 +61,7 @@
   },
   "ruleChangeRisk": {
     "status": "IN_FORCE_ON_2026-12-13_REFORM_PENDING",
-    "summary": "The 200-unit protected rule is still in force, but the government has said it will change it and has promised the IMF a different subsidy design from January 2027. Mode B can go stale within weeks of the hackathon.",
+    "summary": "The 200-unit Protected rule is still in force, but the government has said it will change it and has promised the IMF a different subsidy design from January 2027.",
     "evidence": [
       {
         "date": "2026-05-07",
@@ -176,7 +176,7 @@
     "fixedChargePkrPerKwMonth": 675,
     "fixedChargeBasis": "50% of sanctioned load or recorded MDI, whichever is higher",
     "prepaidResidentialRatePkrPerKwh": 42.12,
-    "source": "NEPRA TRF-100 (11-02-2026) table A-1 and Note 2; ebillpakistan.pk. The NEPRA PDF's ToU block is OCR-garbled, so peak/off-peak values lean on the explainer and the proposal table.",
+    "source": "NEPRA TRF-100 (11-02-2026) table A-1 and Note 2; ebillpakistan.pk. The NEPRA PDF's ToU block is OCR-garbled, so peak/off-peak values lean on the explainer and the proposal table. CONFIRMED on a real K-Electric Dec 2026 bill: 229 off-peak units at 34.53, 42 peak units at 46.85, fixed 6 kW at 675.",
     "whyItMatters": "A system above about 5 kW needs a sanctioned load of at least that size, so most buyers of 6-10 kW systems are ToU consumers whose daytime solar saves the OFF-PEAK rate (Rs 34.53 base), not the Rs 50-65 slab rates quoted in sales pitches."
   },
   "billingModel": {
@@ -186,7 +186,7 @@
     "confidence": "HIGH_FOR_PROTECTED_TIERED_MEDIUM_FOR_UNPROTECTED. The notified note ('only protected residential consumers will be given the benefit of one previous slab') is primary, and the tiered reading for protected consumers (both 1-100 and 101-200 tiers + Rs 300/kW fixed charge) is now confirmed to the paisa on two real K-Electric bills (98 units Nov 2026 and 131 units Oct 2026).",
     "netBillingImplication": "Reg 14 credits exports as money at NAEPP and bills imports at the tariff, so the slab should be chosen from IMPORTED units and the export credit subtracted afterwards. This is a reading of the regulation text, not confirmed on a real net-billing bill. Because slabs are non-telescopic, estimate solar savings by billing the month before and after, not as units x a single rate.",
     "realBillCheck": {
-      "source": "Two real K-Electric bills from the same 1 kW Protected household (Oct 2026: 131 units; Nov 2026: 98 units), shared by the project owner on 2026-12-13 and 2026-12-19. Personal details were not recorded.",
+      "source": "Three real K-Electric bills shared by the project owner: two from one 1 kW Protected home (Oct 2026: 131 units; Nov 2026: 98 units) and one from a Time-of-Use home (Dec 2026: 271 units, shared 2026-12-25). Personal details were not recorded.",
       "confirmed": [
         "Protected variable rate 10.54 for units up to 100 ('Variable Upto 100 Units (Protected)'): 98 x 10.54 = 1,032.92 (Nov) and 100 x 10.54 = 1,054.00 (Oct)",
         "Protected variable rate 13.01 for units 101-200 ('Variable Upto 200 Units (Protected)'): 31 x 13.01 = 403.31 (Oct, 131 units), confirming tiered protected billing",
@@ -194,10 +194,15 @@
         "QTA 0.5194, GST 18%, duty 1.5% (formulas in billFormulaKElectricA1R)",
         "MUCT (KMC) Rs 20.00 appears in Taxes & Duties on the 131-unit Oct bill (>100 units) and is absent on the 98-unit Nov bill",
         "K-Electric bills the same uniform tariff as the ex-WAPDA schedule for these figures",
-        "Protected status with a 13-month history whose maximum is 173 units, consistent with the 6-month look-back; not Lifeline, because the 12-month maximum is above 100"
+        "Protected status with a 13-month history whose maximum is 173 units, consistent with the 6-month look-back; not Lifeline, because the 12-month maximum is above 100",
+        "Time-of-Use (Dec 2026, 271 units): off-peak 34.53, peak 46.85, fixed Rs 675/kW on 6 kW",
+        "QTA is split by day when the billing cycle crosses a quarter: 4/30 of the units at 1.1948 and 26/30 at 0.5194",
+        "FFCA 2.86 is charged on the bill month's own units from Dec 2026",
+        "PHL surcharge is Rs 3.23 per unit on the Time-of-Use bill, against Rs 0.43 on the Protected bills",
+        "MUCT (KMC) is Rs 40 at 271 units"
       ],
       "stillUnconfirmed": [
-        "Unprotected billing",
+        "Unprotected slab billing for homes under 5 kW (the 271-unit bill is Time-of-Use, so it does not test these slabs)",
         "Any net-billing bill",
         "Ex-WAPDA DISCO bill layout (these were K-Electric)"
       ]
@@ -270,8 +275,9 @@
         "2027-02"
       ],
       "source": "Express Tribune, 11 Dec 2026 (reporting the NEPRA notification)",
-      "confidence": "SECONDARY_SOURCE",
-      "excludes": "lifeline, prepaid, incremental-consumption-package units"
+      "confidence": "CONFIRMED_ON_REAL_K_ELECTRIC_BILL_DEC_2026",
+      "excludes": "lifeline, prepaid, incremental-consumption-package units",
+      "note": "Split by day on a cycle that crosses into December: on the checked bill 36.13 of 271 units carried this rate."
     },
     {
       "kind": "FFCA",
@@ -283,8 +289,8 @@
         "2027-02"
       ],
       "source": "Express Tribune, 11 Dec 2026",
-      "confidence": "SECONDARY_SOURCE",
-      "note": "Protected consumers are not exempt from FCA/QTA (ebillpakistan.pk citing NEPRA). The monthly FCA mechanism changes often; prefer the figure printed on the user's own bill."
+      "confidence": "CONFIRMED_ON_REAL_K_ELECTRIC_BILL_DEC_2026",
+      "note": "On the checked bill it applies to all 271 units of the bill month. Protected consumers are not exempt from FCA/QTA (ebillpakistan.pk citing NEPRA). The monthly FCA mechanism changes often; prefer the figure printed on the user's own bill."
     },
     {
       "kind": "QTA",
@@ -325,39 +331,100 @@
       "note": "On that bill the duty is 21.12. 1.5% of all electricity charges would be 24.12, so the fixed charge is excluded from the base. This base is inferred from one bill."
     },
     "additionalSurchargePHL": {
-      "value": 0.43,
+      "protectedValue": 0.43,
+      "unprotectedValue": 3.23,
       "unit": "PKR per kWh, charged on every unit",
-      "status": "SEEN_ON_ONE_K_ELECTRIC_BILL",
-      "note": "Printed as 'Additional Surcharge (PHL)'. It sits inside 'Electricity Charges', so it also raises duty and GST. It is not in any NEPRA table I read. Whether ex-WAPDA DISCO bills carry it is unchecked."
+      "status": "CONFIRMED_ON_THREE_REAL_K_ELECTRIC_BILLS",
+      "note": "Rs 0.43 on both Protected bills (Oct, Nov 2026) and Rs 3.23 on the Time-of-Use bill (Dec 2026). Press reports describe Rs 3.23 as the general debt-service surcharge with protected homes excluded, so it is also applied to unprotected homes under 5 kW; that case has not been seen on a bill. It sits inside 'Electricity Charges', so it also raises duty and GST. Lifeline is billed here at the protected figure, unchecked.",
+      "source": "https://profit.pakistantoday.com.pk/2026/01/17/nepra-flags-unfair-burden-on-consumers-as-ke-users-pay-surcharge-despite-no-role-in-circular-debt"
     },
     "tvFee": {
       "status": "NOT_ON_K_ELECTRIC_BILL",
       "note": "The Nov 2026 K-Electric bill has no TV fee line. The Rs 35 I assumed earlier was unverified and is removed. Unchecked for DISCO bills; do not add it by default."
     },
-    "recommendation": "For K-Electric A1-R the full bill can be reproduced with billFormulaKElectricA1R below. Even so, when a bill is uploaded, read the printed lines and use the formula only to cross-check them. For DISCO bills, show energy + fixed charge and label it 'before taxes and adjustments' until a DISCO bill has been checked."
+    "recommendation": "For K-Electric A1-R the full bill can be reproduced with billFormulaKElectricA1R below. Even so, when a bill is uploaded, read the printed lines and use the formula only to cross-check them. For DISCO bills, show energy + fixed charge and label it 'before taxes and adjustments' until a DISCO bill has been checked.",
+    "municipalChargeKMC": {
+      "label": "MUCT (KMC), Karachi only",
+      "status": "FIRST_THREE_BANDS_CONFIRMED_ON_REAL_BILLS",
+      "note": "Rs 0 at 98 units, Rs 20 at 131 and Rs 40 at 271 are on real bills. Bands above 300 units come from press reports.",
+      "source": "https://english.aaj.tv/news/330374432/additional-municipal-taxes-to-be-levied-on-electricity-bills-in-karachi",
+      "bands": [
+        {
+          "minUnits": 0,
+          "maxUnits": 100,
+          "amountPkr": 0
+        },
+        {
+          "minUnits": 101,
+          "maxUnits": 200,
+          "amountPkr": 20
+        },
+        {
+          "minUnits": 201,
+          "maxUnits": 300,
+          "amountPkr": 40
+        },
+        {
+          "minUnits": 301,
+          "maxUnits": 400,
+          "amountPkr": 100
+        },
+        {
+          "minUnits": 401,
+          "maxUnits": 500,
+          "amountPkr": 125
+        },
+        {
+          "minUnits": 501,
+          "maxUnits": 600,
+          "amountPkr": 150
+        },
+        {
+          "minUnits": 601,
+          "maxUnits": 700,
+          "amountPkr": 175
+        },
+        {
+          "minUnits": 701,
+          "maxUnits": 999999,
+          "amountPkr": 300
+        }
+      ]
+    }
   },
   "engineNotes": [
     "Case C sample bill (regenerated 2026-12-13) uses the tiered protected model: energy 2276.94 (100 x 10.54 + 94 x 13.01), then duty and sales tax by the formula checked on a real K-Electric bill. Its adjustments (310) and its absence of a TV fee are sample choices.",
     "K-Electric: NEPRA's rationalization decision covers XWDISCOs and K-Electric. One real K-Electric Nov 2026 bill (A1-R, 98 units) matched the slab rate, fixed charge, QTA and tax formulas to the paisa, so this file's protected up-to-100 figures hold for K-Electric. Other bands were not seen on a K-Electric bill.",
     "Rates here are the uniform ex-WAPDA schedule for sanctioned load below 5 kW; AJK is notified separately and is not covered.",
-    "K-Electric bills carry a PHL additional surcharge of Rs 0.43 per unit and have no TV fee line (see taxesAndFees).",
-    "FCA is billed on the units of the FCA month, about two months before the bill month (see billFormulaKElectricA1R.fcaLag)."
+    "K-Electric bills carry a PHL additional surcharge (Rs 0.43 per unit Protected, Rs 3.23 otherwise) and have no TV fee line (see taxesAndFees).",
+    "FCA was billed on the units of the FCA month, about two months before the bill month, up to Nov 2026. From Dec 2026 the forward-looking FFCA is billed on the bill month's own units."
   ],
   "billFormulaKElectricA1R": {
-    "status": "MATCHES_ONE_REAL_BILL_TO_THE_PAISA",
+    "status": "MATCHES_TWO_REAL_BILLS_TO_THE_PAISA",
     "steps": [
       "fixed = sanctioned load kW x fixed rate of the band reached (protected: 200 up to 100 units, 300 for 101-200)",
       "variable = tiered slab sum (protected: first 100 at 10.54, units 101-200 at 13.01)",
       "QTA = units x current quarterly adjustment rate (Sep-Nov 2026: 0.5194)",
       "FCA = units of the FCA month x that month's FCA rate (see fcaLag)",
-      "PHL = units x 0.43",
+      "PHL = units x 0.43 (Protected) or 3.23 (Unprotected)",
       "electricity charges = fixed + variable + QTA + FCA + PHL",
       "duty = 1.5% x (electricity charges - fixed)",
       "sales tax = 18% x (electricity charges + duty)",
-      "MUCT (KMC) = 20.00 when units > 100 (0 when <= 100, seen on Oct 2026 131-unit vs Nov 2026 98-unit K-Electric bills)",
+      "MUCT (KMC) = flat amount by unit band, see taxesAndFees.municipalChargeKMC",
       "bill = electricity charges + duty + sales tax + MUCT, then add or subtract the previous balance; the amount payable is rounded/truncated to the rupee"
     ],
     "lateSurcharge": "5% of electricity charges if paid in the 3 days after the due date, 10% after that (80.38 and 160.77 on the checked bill).",
-    "fcaLag": "The FCA line is billed on the units consumed in the FCA's own month, not on the bill month's units: the Nov 2026 bill charged 'FCA: Sep-26' on 119 units (September's consumption) while the bill itself covered 98 units. Use the lag when estimating a bill or a saving."
+    "fcaLag": "The FCA line is billed on the units consumed in the FCA's own month, not on the bill month's units: the Nov 2026 bill charged 'FCA: Sep-26' on 119 units (September's consumption) while the bill itself covered 98 units. Use the lag when estimating a bill or a saving. This lag ended with the Dec 2026 bills, which charge the forward-looking FFCA on current units."
+  },
+  "billFormulaKElectricToU": {
+    "status": "MATCHES_ONE_REAL_BILL_TO_THE_PAISA",
+    "steps": [
+      "fixed = max(50% of sanctioned load, MDI) x 675",
+      "variable = off-peak units x 34.53 + peak units x 46.85",
+      "QTA = units x quarterly rate, split by day when the cycle crosses a quarter",
+      "FFCA = this month's units x 2.86 (from Dec 2026)",
+      "PHL = units x 3.23",
+      "then duty, sales tax, MUCT, late surcharge and rounding exactly as in billFormulaKElectricA1R"
+    ]
   }
 }

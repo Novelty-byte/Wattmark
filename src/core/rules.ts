@@ -21,6 +21,19 @@ import type {
   RuleResult,
 } from "@/core/types";
 
+const SYSTEM_NAMES = {
+  on_grid: "On-grid",
+  hybrid: "Hybrid",
+  off_grid: "Off-grid",
+  unknown: "System type not given",
+} as const;
+
+const CELL_NAMES = {
+  n_type_topcon: "N-Type TOPCon panels",
+  p_type: "P-Type (PERC) panels",
+  unknown: "cell type not given",
+} as const;
+
 function round1(n: number): number {
   return Math.round(n * 10) / 10;
 }
@@ -161,7 +174,7 @@ export function checkR2MarketBand(quote: QuoteSpec): RuleResult {
       tone: "green",
       quoteValue: valueLabel,
       benchmarkValue: `Rs ${band.low}–${band.high}/W (${band.label})`,
-      summary: `Looks in range against public price lists for ${band.label} (confidence: ${band.confidence}).`,
+      summary: `Looks in range against public price lists for ${band.label} (${band.confidence.toLowerCase()} confidence).`,
     };
   }
 
@@ -235,7 +248,7 @@ export function checkR5MissingBoq(quote: QuoteSpec): {
       summary: "All six safety, structure, and green-meter BOQ items are listed in this quote.",
     };
   } else if (isRed) {
-    const names = missingItems.map((i) => i.label.split("(")[0].trim()).join(", ");
+    const names = missingItems.map((i) => i.label.replace(/\s*\([^)]*\)/g, "")).join("; ");
     rule = {
       id: "R5",
       title: "Mandatory safety & BOQ check",
@@ -300,8 +313,8 @@ export function checkR6OutageAndTech(
       title: "Outage & panel tech compatibility",
       state: "red_flag",
       tone: "red",
-      quoteValue: `${quote.systemType ?? "unknown"} · ${quote.panelCellType}`,
-      benchmarkValue: "Hybrid for ≥2h outages · N-Type TOPCon",
+      quoteValue: `${SYSTEM_NAMES[quote.systemType ?? "unknown"]}, ${CELL_NAMES[quote.panelCellType]}`,
+      benchmarkValue: "Hybrid for ≥2h outages, N-Type TOPCon",
       summary: issues.join(" "),
     };
   }
@@ -311,7 +324,7 @@ export function checkR6OutageAndTech(
     title: "Outage & panel tech compatibility",
     state: "looks_solid",
     tone: "green",
-    quoteValue: `${quote.systemType ?? "unknown"} · ${quote.panelCellType}`,
+    quoteValue: `${SYSTEM_NAMES[quote.systemType ?? "unknown"]}, ${CELL_NAMES[quote.panelCellType]}`,
     benchmarkValue: "Matches outage & current cell tech",
     summary: "System type fits your reported outage profile with current panel technology.",
   };
@@ -668,7 +681,7 @@ export function auditQuote(
       state: oversizedExporter ? "red_flag" : "looks_solid",
       tone: oversizedExporter ? "red" : "green",
       quoteValue: `${Math.round(exportedShare * 100)}% exported`,
-      benchmarkValue: `≤ 45% on-grid (export Rs ${exportRate}/kWh, eff. ${effectiveFrom})`,
+      benchmarkValue: `≤ 45% on-grid, exports earn Rs ${exportRate}/kWh`,
       summary: oversizedExporter
         ? `Oversized exporter: ~${sim.exportedKwh.toLocaleString("en-PK")} kWh/yr (${Math.round(exportedShare * 100)}%) is sold back at Rs ${exportRate}/kWh instead of offsetting daytime imports.`
         : `Self-consumes ~${sim.selfConsumedKwh.toLocaleString("en-PK")} of ${annualGenKwh.toLocaleString("en-PK")} kWh/yr (${Math.round((1 - exportedShare) * 100)}%).`,
@@ -705,6 +718,8 @@ export function auditQuote(
           ? round1(realisticPaybackYears - quote.claimedPaybackYears)
           : null;
       const isFlag = delta !== null && delta > 1.0;
+      const [fastest, slowest] = realisticPaybackRangeYears;
+      const rangeText = fastest === slowest ? "" : ` (range ${fastest}–${slowest} yrs)`;
 
       r4 = {
         id: "R4",
@@ -715,10 +730,10 @@ export function auditQuote(
           quote.claimedPaybackYears !== null
             ? `${quote.claimedPaybackYears} yrs claimed`
             : "No payback claimed",
-        benchmarkValue: `${realisticPaybackYears} yrs (${realisticPaybackRangeYears[0]}–${realisticPaybackRangeYears[1]})`,
+        benchmarkValue: `${realisticPaybackYears} yrs`,
         impactPkr: annualSavingsPkr,
         summary: isFlag
-          ? `Realistic 2026 Net Billing payback is ~${realisticPaybackYears} yrs (range ${realisticPaybackRangeYears[0]}–${realisticPaybackRangeYears[1]} yrs), ${delta} yrs slower than the ${quote.claimedPaybackYears}-yr claim.`
+          ? `Realistic 2026 Net Billing payback is ~${realisticPaybackYears} yrs${rangeText}, ${delta} yrs slower than the ${quote.claimedPaybackYears}-yr claim.`
           : `Estimated annual savings ~Rs ${annualSavingsPkr.toLocaleString("en-PK")}/yr; realistic payback ~${realisticPaybackYears} yrs${unitsData.isEstimate ? " (estimate)" : ""}.`,
       };
     } else {

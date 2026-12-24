@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import keNovFixture from "@/core/fixtures/k-electric-a1r-nov-2026-98-units.json";
+import keTouFixture from "@/core/fixtures/k-electric-tou-dec-2026-271-units.json";
 import tariffs from "@/data/tariffs.json";
 import {
   auditQuote,
   batteryValue,
   billDomesticMonth,
   billKElectricA1R,
+  billKElectricToU,
+  buildCliffShareMessage,
   checkR1SizingRatio,
   checkR2MarketBand,
   checkR5MissingBoq,
@@ -13,6 +16,8 @@ import {
   checkR9SanctionedLoad,
   compareQuotes,
   evaluateCliff,
+  REAL_BILL_CHECKS,
+  workedBillLines,
   type BillHistory,
   type QuoteSpec,
   type RealityAnswers,
@@ -181,6 +186,74 @@ describe("billing engine (tariffs.json fixtures)", () => {
     expect(out.fixedPkr).toBeCloseTo(300.0, 2);
     expect(out.variablePkr).toBeCloseTo(1457.31, 2);
     expect(out.muctPkr).toBe(20);
+  });
+
+  it("reproduces the real K-Electric Dec 2026 271-unit Time-of-Use bill to the paisa", () => {
+    const { inputs, printedLines, printedTotals } = keTouFixture;
+    const printed = (id: string) =>
+      printedLines.filter((l) => l.id === id).reduce((sum, l) => sum + l.amountPkr, 0);
+    const out = billKElectricToU({
+      sanctionedLoadKw: inputs.sanctionedLoadKw,
+      mdiKw: inputs.mdiOffPeakKw,
+      offPeakUnits: inputs.offPeakUnits,
+      peakUnits: inputs.peakUnits,
+      qtaLines: [
+        { units: 36.13, ratePerKwh: 1.1948 },
+        { units: 234.87, ratePerKwh: 0.5194 },
+      ],
+      fcaRatePerKwh: 2.86,
+      previousDuesPkr: printedTotals.previousDuesPkr,
+    });
+
+    expect(out.fixedPkr).toBeCloseTo(printed("fixed"), 2);
+    expect(out.variablePkr).toBeCloseTo(printed("variable_off_peak") + printed("variable_peak"), 2);
+    expect(out.qtaPkr).toBeCloseTo(printed("qta"), 2);
+    expect(out.fcaPkr).toBeCloseTo(printed("fca"), 2);
+    expect(out.phlPkr).toBeCloseTo(printed("phl_surcharge"), 2);
+    expect(out.electricityChargesPkr).toBeCloseTo(printedTotals.electricityCharges, 2);
+    expect(out.electricityDutyPkr).toBeCloseTo(printedTotals.electricityDutyPkr, 2);
+    expect(out.salesTaxPkr).toBeCloseTo(printedTotals.salesTaxPkr, 2);
+    expect(out.muctPkr).toBe(printedTotals.muctKmcPkr);
+    expect(out.currentMonthChargesPkr).toBeCloseTo(printedTotals.currentMonthCharges, 2);
+    expect(out.payableWithinDueDatePkr).toBe(printedTotals.payableWithinDueDatePkr);
+    expect(out.latePaymentSurcharge5Pkr).toBeCloseTo(printedTotals.latePaymentSurcharge5PercentPkr, 2);
+    expect(out.latePaymentSurcharge10Pkr).toBeCloseTo(printedTotals.latePaymentSurcharge10PercentPkr, 2);
+  });
+
+  it("charges the PHL surcharge by status and MUCT by unit band, not one flat figure", () => {
+    const base = { sanctionedLoadKw: 3, qtaRatePerKwh: 0, fcaRatePerKwh: 0, fcaUnits: 0 };
+    const prot = billKElectricA1R({ ...base, units: 150, status: "protected" });
+    const unprot = billKElectricA1R({ ...base, units: 250, status: "unprotected" });
+    expect(prot.phlPkr).toBeCloseTo(150 * 0.43, 2);
+    expect(prot.muctPkr).toBe(20);
+    expect(unprot.phlPkr).toBeCloseTo(250 * 3.23, 2);
+    expect(unprot.muctPkr).toBe(40);
+  });
+
+  it("matches the printed total of every real bill it claims to match", () => {
+    expect(REAL_BILL_CHECKS.map((b) => b.units)).toEqual([131, 98, 271]);
+    for (const bill of REAL_BILL_CHECKS) {
+      expect(bill.computedPkr).toBeCloseTo(bill.printedPkr, 2);
+    }
+  });
+
+  it("shows worked lines that add up to the engine's own subtotal", () => {
+    const cases = [
+      [98, 1, "protected"],
+      [194, 3, "protected"],
+      [201, 3, "unprotected"],
+      [271, 12, "tou"],
+      [271, 12, "tou", 42],
+      [40, 1, "lifeline"],
+    ] as const;
+    for (const [units, kw, status, peakUnits] of cases) {
+      const lines = workedBillLines(units, kw, status, peakUnits);
+      const total = billDomesticMonth(units, kw, status, {
+        offPeakShare: peakUnits === undefined ? undefined : (units - peakUnits) / units,
+      }).subtotalBeforeTaxesPkr;
+      expect(lines.reduce((sum, l) => sum + l.amountPkr, 0)).toBeCloseTo(total, 1);
+    }
+    expect(workedBillLines(271, 12, "tou", 42).map((l) => l.amountPkr)).toEqual([4050, 7907.37, 1967.7]);
   });
 });
 
@@ -404,6 +477,27 @@ describe("R8 — 200-unit Protected Cliff forensics", () => {
     expect(res.maxUnitsInPrevious6Months).toBe(keNovFixture.expectedR8.maxUnitsInPrevious6Months);
     expect(res.monthsOverThresholdInHistory).toBe(keNovFixture.expectedR8.monthsOver200InHistory);
     expect(res.lifeline).toBe(keNovFixture.expectedR8.lifeline);
+  });
+
+  it("never offers Protected status to the real Time-of-Use home, even after months under 200 units", () => {
+    const res = evaluateCliff({
+      sanctionedLoadKw: keTouFixture.inputs.sanctionedLoadKw,
+      phase: null,
+      currentUnits: keTouFixture.inputs.unitsThisMonth,
+      monthlyUnitsHistory: keTouFixture.inputs.history13Months,
+    });
+    expect(res.eligible).toBe(keTouFixture.expectedR8.eligible);
+    expect(res.status).toBe(keTouFixture.expectedR8.status);
+    expect(res.headroomUnitsThisMonth).toBeNull();
+    const message = buildCliffShareMessage(res);
+    expect(message).toContain("Time-of-Use");
+    expect(message).not.toContain("201");
+  });
+
+  it("trusts a printed Time-of-Use status when the bill does not show the sanctioned load", () => {
+    const input = { sanctionedLoadKw: null, phase: null, currentUnits: 271, monthlyUnitsHistory: [] };
+    expect(evaluateCliff({ ...input, statusPrinted: "tou" }).status).toBe("not_eligible");
+    expect(evaluateCliff(input).status).toBe("cannot_check");
   });
 
   it("matches tariffs.json spike_190_to_205_then_190 lock-window fixture", () => {

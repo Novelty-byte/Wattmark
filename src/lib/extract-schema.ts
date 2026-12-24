@@ -25,6 +25,7 @@ export const EXTRACT_FIELD_NAMES = [
   "sanctioned_load_kw",
   "phase",
   "current_units",
+  "peak_units",
   "current_bill_pkr",
   "monthly_units_history",
 ] as const;
@@ -130,7 +131,7 @@ export const EXTRACTION_PROMPT = [
   "- For solar quotes: system_type (on_grid, hybrid, off_grid), total_price_pkr (digits only), inverter_brand, inverter_kw (number), panel_brand, panel_watts (number), panel_count (integer), panel_cell_type (n_type_topcon, p_type, or unknown), battery_kwh (number), battery_price_pkr (digits only, only when listed as its own line price), claimed_payback_years (number or range text), claimed_monthly_units, sanctioned_load_kw (number, also check the quote header/customer meter line if printed), phase (single or three, check inverter/header line if printed), and BOQ inclusion fields (includes_earthing, includes_dc_spd, includes_ac_spd, includes_breakers, includes_structure, includes_green_meter) using \"included\", \"missing\", or \"unclear\".",
   "- For includes_structure: return \"unclear\" if the quote only says \"standard\" or \"mounting structure\" without specifying gauge, galvanized/hot-dip, elevated, or L2/L3 specs. Return \"missing\" if absent.",
   "- For includes_green_meter: return \"unclear\" if the quote only mentions \"file processing\" or \"application\" without explicitly including the bidirectional/green meter hardware and DISCO demand notice fee. Return \"missing\" if absent.",
-  "- For electricity bills: disco, tariff_category, protected_status (protected, unprotected, lifeline, tou, or unknown), sanctioned_load_kw (number), phase (single or three), current_units (integer), current_bill_pkr (digits/decimal), monthly_units_history (JSON array string of {month, units} oldest to newest).",
+  "- For electricity bills: disco, tariff_category, protected_status (protected, unprotected, lifeline, tou, or unknown), sanctioned_load_kw (number), phase (single or three), current_units (integer, the total for the month), peak_units (integer, only when the bill lists separate Peak and Off Peak units), current_bill_pkr (digits/decimal), monthly_units_history (JSON array string of {month, units} oldest to newest). Use protected_status \"tou\" when the bill lists separate Peak and Off Peak units; current_units is then their sum.",
 ].join("\n");
 
 export const JSON_FALLBACK_SUFFIX =

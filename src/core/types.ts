@@ -55,6 +55,8 @@ export interface BillHistory {
   sanctionedLoadKw: number | null;
   phase: "single" | "three" | null;
   currentUnits: number | null;
+  /** Units used in peak hours. Only printed on Time-of-Use bills. */
+  peakUnits?: number | null;
   currentBillPkr: number | null;
   /** Ordered oldest -> newest. Last element may be the current month. */
   monthlyUnitsHistory: MonthlyUnitRecord[];
@@ -194,6 +196,16 @@ export interface MonthBillResult {
   fixedPkr: number;
   subtotalBeforeTaxesPkr: number;
   bandLabel: string;
+}
+
+/** One printed-bill style line: quantity x rate = amount. */
+export interface WorkedBillLine {
+  id: string;
+  label: string;
+  quantity: number;
+  unit: "kW" | "units";
+  ratePkr: number;
+  amountPkr: number;
 }
 
 export interface KElectricBillBreakdown {

@@ -31,7 +31,7 @@ export const MODEL_ASSUMPTIONS = {
   /** Default fallback peak/maintenance assumptions summary. */
   labels: [
     "Battery shift assumes 90% round-trip efficiency and 300 usable days/year (assumption, not a guarantee).",
-    "Daytime self-consumption share comes from your occupancy answer (daytime_high: 60%, mixed: 40%, evening_only: 30%).",
+    "Daytime self-consumption share comes from your occupancy answer (mostly daytime 60%, mixed 40%, mostly evenings 30%).",
     "Annual maintenance reserve assumes Rs 1,500 per kW DC/year (cleaning & minor servicing).",
     "Savings are calculated on base NEPRA tariff slabs before taxes, FCA, and QTA.",
   ],

@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 import Link, { type LinkProps } from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 interface ScribbleContextValue {
   push: (href: string) => void;
@@ -39,6 +39,8 @@ export function ScribbleTransitionProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const scrollToTop = useRef(false);
   const pathRef = useRef<SVGPathElement | null>(null);
   const [phase, setPhase] = useState<"idle" | "in" | "hold" | "out">("idle");
   const [pathLength, setPathLength] = useState(6400);
@@ -55,6 +57,12 @@ export function ScribbleTransitionProvider({
       timerIds.current = [];
     };
   }, []);
+
+  // Next leaves small scroll offsets alone on navigation, which hides the title under the sticky bars.
+  useEffect(() => {
+    if (scrollToTop.current) window.scrollTo(0, 0);
+    scrollToTop.current = false;
+  }, [pathname]);
 
   const clearTimers = () => {
     for (const id of timerIds.current) window.clearTimeout(id);
@@ -103,6 +111,7 @@ export function ScribbleTransitionProvider({
   const push = useCallback(
     (href: string) => {
       runScribble(() => {
+        scrollToTop.current = true;
         router.push(href);
       });
     },

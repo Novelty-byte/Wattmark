@@ -3,9 +3,9 @@
 import React from "react";
 import {
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
+  ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -13,129 +13,154 @@ import {
   YAxis,
 } from "recharts";
 import type { PaybackPoint } from "@/core/types";
+import { AXIS_TICK, GRID, TOOLTIP_STYLE } from "@/components/report/chart-style";
+import { Sheet, SheetHeader } from "@/components/ui/sheet";
+import { formatLakh, formatPkr } from "@/lib/format";
 
-function formatLakh(val: number): string {
-  return `${(val / 100000).toFixed(1)}L`;
-}
-
-function formatPkr(val: number): string {
-  return `Rs ${Math.round(val).toLocaleString("en-PK")}`;
-}
-
-interface PaybackChartProps {
-  data: PaybackPoint[];
-  claimedPaybackYears: number | null;
-  realisticPaybackYears: number | null;
-  allInCostMidpointPkr: number;
-}
+const CLAIMED = "#7d828b";
+const REAL = "#00205b";
 
 export function PaybackChart({
   data,
   claimedPaybackYears,
   realisticPaybackYears,
   allInCostMidpointPkr,
-}: PaybackChartProps) {
-  if (data.length === 0) return null;
-  const hasClaimed = data.some((d) => d.claimedCumulativePkr !== null);
+}: {
+  data: PaybackPoint[];
+  claimedPaybackYears: number | null;
+  realisticPaybackYears: number | null;
+  allInCostMidpointPkr: number;
+}) {
+  const claimedPerYear = data[1]?.claimedCumulativePkr ?? null;
+  const lastYear = data[data.length - 1].year;
+  // The claimed line runs off the top on purpose: what matters is where each line crosses the cost.
+  const step = allInCostMidpointPkr > 2000000 ? 1000000 : allInCostMidpointPkr > 700000 ? 500000 : 250000;
+  const yMax = Math.ceil((allInCostMidpointPkr * 1.35) / step) * step;
+  const claimCrossing = claimedPerYear ? allInCostMidpointPkr / claimedPerYear : Infinity;
+  const claimOnCostLine =
+    claimedPaybackYears !== null && Math.abs(claimCrossing - claimedPaybackYears) < 0.4;
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
-        <div>
-          <h3 className="text-[15px] font-semibold text-[var(--surface-ink)]">
-            Claimed vs. 2026 Net-Billing payback
-          </h3>
-          <p className="mt-0.5 text-xs text-[var(--foreground-secondary)]">
-            Cumulative savings vs. True All-In Cost midpoint ({formatPkr(allInCostMidpointPkr)})
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
-          {claimedPaybackYears !== null ? (
-            <span className="text-[var(--foreground-muted)]">
-              Claimed: {claimedPaybackYears} yrs
-            </span>
+    <Sheet className="flex flex-col">
+      <SheetHeader
+        title="When the savings cover the cost"
+        note="Total saved after each year, against the all-in cost"
+      >
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2">
+          {claimedPerYear !== null ? (
+            <li className="flex items-center gap-1.5">
+              <span className="h-[3px] w-4 rounded" style={{ background: CLAIMED }} />
+              Installer&apos;s claim
+            </li>
           ) : null}
-          {realisticPaybackYears !== null ? (
-            <span className="font-semibold text-[var(--accent)]">
-              Realistic: {realisticPaybackYears} yrs
-            </span>
-          ) : null}
-        </div>
-      </div>
+          <li className="flex items-center gap-1.5">
+            <span className="h-[3px] w-4 rounded" style={{ background: REAL }} />
+            2026 net billing
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="w-4 border-t-[1.5px] border-dashed border-ink-2" />
+            All-in cost, {formatLakh(allInCostMidpointPkr)}
+          </li>
+        </ul>
+      </SheetHeader>
 
-      <div className="h-[290px] w-full sm:h-[320px]">
+      <div className="h-[300px] w-full py-3 pr-3 pl-1 sm:pr-5 lg:h-auto lg:min-h-[320px] lg:flex-1">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 10, right: 16, left: 0, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(8, 27, 58, 0.08)" />
+          <LineChart data={data} margin={{ top: 22, right: 14, left: 4, bottom: 0 }}>
+            <CartesianGrid stroke={GRID} vertical={false} />
             <XAxis
+              type="number"
               dataKey="year"
-              tickFormatter={(v) => `Yr ${v}`}
-              tick={{ fontSize: 11, fill: "#5d6a7e" }}
-              axisLine={{ stroke: "rgba(8, 27, 58, 0.12)" }}
+              domain={[0, lastYear]}
+              ticks={data.map((d) => d.year)}
+              tickFormatter={(v: number) => (v === 0 ? "Now" : v === lastYear ? `${v} yrs` : String(v))}
+              tick={AXIS_TICK}
+              axisLine={{ stroke: "#b7babd" }}
               tickLine={false}
             />
             <YAxis
-              tickFormatter={formatLakh}
-              tick={{ fontSize: 11, fill: "#5d6a7e" }}
+              domain={[0, yMax]}
+              allowDataOverflow
+              ticks={Array.from({ length: yMax / step + 1 }, (_, i) => i * step)}
+              tickFormatter={(v: number) => (v === 0 ? "0" : `${Number((v / 100000).toFixed(1))} lakh`)}
+              tick={AXIS_TICK}
               axisLine={false}
               tickLine={false}
-              width={44}
+              width={62}
             />
             <Tooltip
               formatter={(value, name) => [
                 formatPkr(Number(value ?? 0)),
-                name === "realisticCumulativePkr"
-                  ? "Realistic 2026 savings"
-                  : "Installer claimed savings",
+                name === "realisticCumulativePkr" ? "2026 net billing" : "Installer's claim",
               ]}
-              labelFormatter={(label) => `Year ${label}`}
-              contentStyle={{
-                borderRadius: 10,
-                border: "1px solid rgba(8, 27, 58, 0.12)",
-                fontSize: 12,
-                boxShadow: "0 8px 24px rgba(8, 27, 58, 0.08)",
-              }}
+              labelFormatter={(label) => (label === 0 ? "Today" : `After year ${label}`)}
+              contentStyle={TOOLTIP_STYLE}
+              cursor={{ stroke: "#b7babd" }}
             />
-            <Legend
-              formatter={(val) =>
-                val === "realisticCumulativePkr"
-                  ? "Realistic 2026 Net-Billing"
-                  : "Installer claimed"
-              }
-              wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
-            />
-            <ReferenceLine
-              y={allInCostMidpointPkr}
-              stroke="#b42318"
-              strokeDasharray="5 4"
-              label={{
-                value: `Cost ${formatLakh(allInCostMidpointPkr)}`,
-                position: "insideTopRight",
-                fill: "#b42318",
-                fontSize: 11,
-              }}
-            />
-            {hasClaimed ? (
+            {claimedPerYear !== null ? (
               <Line
-                type="monotone"
+                type="linear"
                 dataKey="claimedCumulativePkr"
-                stroke="#64748b"
+                stroke={CLAIMED}
                 strokeWidth={2}
-                strokeDasharray="5 4"
                 dot={false}
+                isAnimationActive={false}
               />
             ) : null}
             <Line
-              type="monotone"
+              type="linear"
               dataKey="realisticCumulativePkr"
-              stroke="#0f52ff"
+              stroke={REAL}
               strokeWidth={2.5}
-              dot={{ r: 3, fill: "#0f52ff" }}
-              activeDot={{ r: 5 }}
+              dot={false}
+              activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
+              isAnimationActive={false}
             />
+            <ReferenceLine
+              y={allInCostMidpointPkr}
+              stroke="#454b55"
+              strokeWidth={1.5}
+              strokeDasharray="6 4"
+            />
+            {claimedPerYear !== null && claimedPaybackYears !== null ? (
+              <ReferenceDot
+                x={claimedPaybackYears}
+                y={claimedPerYear * claimedPaybackYears}
+                r={6}
+                fill={CLAIMED}
+                stroke="#fff"
+                strokeWidth={2}
+                label={{
+                  value: `Claimed: ${claimedPaybackYears} yrs`,
+                  position: claimOnCostLine ? "left" : "right",
+                  dy: claimOnCostLine ? -14 : 0,
+                  fill: "#454b55",
+                  fontSize: 13,
+                  offset: 10,
+                }}
+              />
+            ) : null}
+            {realisticPaybackYears !== null && realisticPaybackYears <= lastYear ? (
+              <ReferenceDot
+                x={realisticPaybackYears}
+                y={allInCostMidpointPkr}
+                r={7}
+                fill={REAL}
+                stroke="#fff"
+                strokeWidth={2}
+                label={{
+                  value: `${realisticPaybackYears} yrs`,
+                  position: "top",
+                  fill: "#131a29",
+                  fontSize: 15,
+                  fontWeight: 650,
+                  offset: 10,
+                }}
+              />
+            ) : null}
           </LineChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </Sheet>
   );
 }
