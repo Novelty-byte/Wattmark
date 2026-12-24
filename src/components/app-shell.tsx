@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { BarChart3, FileSearch, Home, ReceiptText, Table2 } from "lucide-react";
 import { ScribbleLink, useScribbleRouter } from "@/components/scribble-transition";
+import { SiteFooter } from "@/components/site-footer";
 import { useAuditStore, type AppMode } from "@/lib/audit-store";
 import { formatDate, plural } from "@/lib/format";
 import tariffs from "@/data/tariffs.json";
@@ -139,22 +140,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-line bg-surface pb-[60px] lg:pb-0">
-        <div className="wrap flex flex-col gap-2 py-5 text-[13px] text-ink-3 md:flex-row md:items-center md:justify-between md:gap-8">
-          <p className="max-w-[92ch]">
-            Nothing is stored on our server. Images you upload are read by Google Gemini, so cover
-            personal details first. A buyer&apos;s second opinion, not an engineering sign-off.
-          </p>
-          <div className="flex shrink-0 gap-5 font-semibold text-ink-2">
-            <ScribbleLink href="/rates" className="py-1 hover:text-accent">
-              Rates
-            </ScribbleLink>
-            <ScribbleLink href="/rules" className="py-1 hover:text-accent">
-              Rules
-            </ScribbleLink>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <nav
         aria-label="Mobile"

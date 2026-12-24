@@ -418,8 +418,8 @@ function UploadScreenContent() {
               <strong className="font-semibold">
                 Cover your name, address and account number first.
               </strong>{" "}
-              Images go to Google Gemini to be read, and on its free tier Google may review them.
-              Nothing is stored on our server. You can also type the figures in.
+              Images are sent to Google Gemini to be read, and Google may review them. Nothing is
+              stored on our server. You can also type the figures in.
             </p>
           </div>
 

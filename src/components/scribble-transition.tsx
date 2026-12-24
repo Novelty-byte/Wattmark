@@ -7,31 +7,21 @@ import React, {
   useEffect,
   useRef,
   useState,
+  useTransition,
 } from "react";
 import Link, { type LinkProps } from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { scribblePath } from "@/lib/scribble-path";
 
 interface ScribbleContextValue {
   push: (href: string) => void;
   transition: (action: () => void) => void;
-  isTransitioning: boolean;
 }
 
 const ScribbleContext = createContext<ScribbleContextValue | null>(null);
 
-// Thick looping diagonal scribble path that fully blankets a 1000x1000 viewBox
-// when stroked with strokeWidth=380 and round caps/joins (matching the reel).
-const SCRIBBLE_PATH =
-  "M -220 120 " +
-  "C 180 -120, 920 -110, 1180 140 " +
-  "C 1320 280, 10 -40, -180 340 " +
-  "C -280 540, 1060 220, 1180 520 " +
-  "C 1290 780, -40 460, -180 780 " +
-  "C -260 960, 820 680, 1220 960";
-
-const IN_MS = 380;
-const HOLD_MS = 70;
-const OUT_MS = 420;
+const DRAW_MS = 620;
+const LIFT_MS = 580;
 
 export function ScribbleTransitionProvider({
   children,
@@ -39,134 +29,103 @@ export function ScribbleTransitionProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const scrollToTop = useRef(false);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
-  const [phase, setPhase] = useState<"idle" | "in" | "hold" | "out">("idle");
-  const [pathLength, setPathLength] = useState(6400);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const timerIds = useRef<number[]>([]);
+  const nextAction = useRef<(() => void) | null>(null);
+  const drawing = useRef(false);
+  const widths = useRef([0, 0]);
+  const scrollToTop = useRef(false);
+  const [covered, setCovered] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (pathRef.current) {
-      const len = Math.ceil(pathRef.current.getTotalLength());
-      if (len > 0) setPathLength(len);
+  const transition = useCallback((action: () => void) => {
+    const overlay = overlayRef.current;
+    const path = pathRef.current;
+    if (!overlay || !path || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      startTransition(action);
+      return;
     }
-    return () => {
-      for (const id of timerIds.current) window.clearTimeout(id);
-      timerIds.current = [];
+
+    // A second click while the line is still being drawn only changes where it leads.
+    nextAction.current = action;
+    if (drawing.current) return;
+    drawing.current = true;
+    for (const running of path.getAnimations()) running.cancel();
+    setCovered(false);
+
+    const { d, lineWidth, fullWidth } = scribblePath(window.innerWidth, window.innerHeight);
+    widths.current = [lineWidth, fullWidth];
+    path.setAttribute("d", d);
+    overlay.style.visibility = "visible";
+    // The marker presses down over the second half, which closes the gaps between the strokes.
+    path.animate(
+      { strokeWidth: [lineWidth, lineWidth * 1.1, fullWidth], offset: [0, 0.5, 1] },
+      { duration: DRAW_MS, fill: "forwards" },
+    );
+    path.animate(
+      { strokeDashoffset: [1, 0] },
+      { duration: DRAW_MS, easing: "cubic-bezier(0.5, 0.1, 0.5, 0.95)", fill: "forwards" },
+    ).onfinish = () => {
+      setCovered(true);
+      startTransition(() => nextAction.current?.());
     };
   }, []);
 
-  // Next leaves small scroll offsets alone on navigation, which hides the title under the sticky bars.
+  // isPending stays true until the next page is on screen, so the line never lifts off the old one.
   useEffect(() => {
+    if (isPending) return;
+    // Next leaves small scroll offsets alone on navigation, which hides the title under the sticky bars.
     if (scrollToTop.current) window.scrollTo(0, 0);
     scrollToTop.current = false;
-  }, [pathname]);
 
-  const clearTimers = () => {
-    for (const id of timerIds.current) window.clearTimeout(id);
-    timerIds.current = [];
-  };
-
-  const runScribble = useCallback(
-    (action: () => void) => {
-      if (typeof window === "undefined") {
-        action();
-        return;
-      }
-
-      const prefersReduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      if (prefersReduced) {
-        action();
-        return;
-      }
-
-      clearTimers();
-      setIsTransitioning(true);
-      setPhase("in");
-
-      const tSwap = window.setTimeout(() => {
-        setPhase("hold");
-        action();
-
-        const tOut = window.setTimeout(() => {
-          setPhase("out");
-
-          const tDone = window.setTimeout(() => {
-            setPhase("idle");
-            setIsTransitioning(false);
-          }, OUT_MS);
-          timerIds.current.push(tDone);
-        }, HOLD_MS);
-        timerIds.current.push(tOut);
-      }, IN_MS);
-      timerIds.current.push(tSwap);
-    },
-    [],
-  );
+    const overlay = overlayRef.current;
+    const path = pathRef.current;
+    if (!covered || !overlay || !path) return;
+    drawing.current = false;
+    const [lineWidth, fullWidth] = widths.current;
+    path.animate(
+      { strokeWidth: [fullWidth, lineWidth * 1.1, lineWidth], offset: [0, 0.5, 1] },
+      { duration: LIFT_MS, fill: "forwards" },
+    );
+    path.animate(
+      { strokeDashoffset: [0, -1] },
+      { duration: LIFT_MS, easing: "cubic-bezier(0.5, 0.05, 0.4, 1)", fill: "forwards" },
+    ).onfinish = () => {
+      overlay.style.visibility = "hidden";
+      setCovered(false);
+    };
+  }, [covered, isPending]);
 
   const push = useCallback(
     (href: string) => {
-      runScribble(() => {
+      router.prefetch(href);
+      transition(() => {
         scrollToTop.current = true;
         router.push(href);
       });
     },
-    [router, runScribble],
+    [router, transition],
   );
 
-  const dashOffset =
-    phase === "in"
-      ? 0
-      : phase === "hold"
-        ? 0
-        : phase === "out"
-          ? -pathLength
-          : pathLength;
-
-  const transitionStyle: React.CSSProperties =
-    phase === "in"
-      ? {
-          transition: `stroke-dashoffset ${IN_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`,
-        }
-      : phase === "out"
-        ? {
-            transition: `stroke-dashoffset ${OUT_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`,
-          }
-        : {
-            transition: "none",
-          };
-
   return (
-    <ScribbleContext.Provider
-      value={{ push, transition: runScribble, isTransitioning }}
-    >
+    <ScribbleContext.Provider value={{ push, transition }}>
       {children}
       <div
+        ref={overlayRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-0 z-50 overflow-hidden ${
-          phase === "idle" ? "opacity-0" : "opacity-100"
-        }`}
+        style={{ visibility: "hidden" }}
+        className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
       >
-        <svg
-          viewBox="0 0 1000 1000"
-          preserveAspectRatio="xMidYMid slice"
-          className="h-full w-full"
-        >
+        <svg className="h-full w-full">
           <path
             ref={pathRef}
-            d={SCRIBBLE_PATH}
+            pathLength={1}
             fill="none"
             stroke="#0F52FF"
-            strokeWidth={390}
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeDasharray={pathLength}
-            strokeDashoffset={dashOffset}
-            style={transitionStyle}
+            strokeDasharray="1 1"
+            strokeDashoffset={1}
           />
         </svg>
       </div>
@@ -181,7 +140,6 @@ export function useScribbleRouter() {
     return {
       push: (href: string) => router.push(href),
       transition: (action: () => void) => action(),
-      isTransitioning: false,
     };
   }
   return ctx;

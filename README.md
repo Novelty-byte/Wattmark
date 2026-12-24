@@ -20,7 +20,7 @@ Wattmark reads the raw WhatsApp solar quote PDF/photo an installer sends you and
 - **Client-side document prep:** `pdfjs-dist` renders up to 4 PDF pages directly in the browser (using local `/pdf.worker.min.mjs`), and `browser-image-compression` resizes images to ~1,568 px long edge so uploads stay well below serverless body limits.
 - **Vision extraction (`POST /api/extract`):** Uses the official `@google/genai` SDK with strict JSON schema output (`responseMimeType: "application/json"`, `responseJsonSchema`), `429` retry with backoff, JSON-in-prompt + Zod fallback, 3.5 MB body cap, in-memory per-IP hourly limit, daily total cap, and zero request-body logging.
 - **Mandatory human confirm gate (`/confirm`):** Nothing calculates until the user reviews extracted fields alongside verbatim `quote` snippets (missing, unclear, or low-confidence fields are highlighted amber).
-- **Deterministic rule engine (`src/core/`):** Pure TypeScript functions backed by Vitest (41 tests) and versioned datasets in `src/data/` (`tariffs.json`, `city_yields.json`, `market_bands.json`).
+- **Deterministic rule engine (`src/core/`):** Pure TypeScript functions backed by Vitest (49 tests) and versioned datasets in `src/data/` (`tariffs.json`, `city_yields.json`, `market_bands.json`).
 - **Guarded explanation (`POST /api/explain`):** Optional rewrite of the plain-language summary. Rejects any output containing a number not present in the deterministic `Findings` object (1 retry) and automatically falls back to deterministic template sentences.
 - **Export & sharing:** One-tap **Copy for WhatsApp** Negotiation Card, Mode B Cliff summary copy, and a clean `@media print` 1-page PDF/print checklist.
 
@@ -33,7 +33,7 @@ Built to read like an electricity bill someone has gone over with a marker: rule
 - **Colours come from the logo:** navy for actions and data, bolt yellow for the marker, green and red only for a state. No gradients, glows or decorative shadows. Tokens live in `src/app/globals.css`.
 - **One container:** `src/components/ui/sheet.tsx` (`Sheet`, `SheetHeader`, `Statement`, `StatementRow`, `Segmented`). Sections inside a sheet are split by hairlines, not by more boxes.
 - **Live bill on the home page:** the slider is the chart's own x-axis, and every line under it comes from the rule engine (`workedBillLines`).
-- **Motion:** the blue scribble between pages, the marker stroke, and totals that count to a new value. All of it respects `prefers-reduced-motion`.
+- **Motion:** the blue scribble between pages (one marker line sized to the screen, which lifts only once the next page has loaded), the marker stroke, and totals that count to a new value. All of it respects `prefers-reduced-motion`.
 
 ---
 
@@ -71,7 +71,7 @@ Built to read like an electricity bill someone has gone over with a marker: rule
 ## Privacy, AI & Data Disclosures
 
 - **No signup, no accounts, no database:** Zero name, email, or phone fields anywhere in the app. Cases live only in browser memory and are not stored on our server.
-- **Google Gemini image processing caveat:** Uploaded images are sent to Google's Gemini API to be read. On the free Gemini tier, Google's terms state it may use submitted content (including images) to improve its products and human reviewers may read it. The upload screen instructs users to cover or crop personal details first — or use manual entry / synthetic samples.
+- **Google Gemini image processing caveat:** Uploaded images are sent to Google's Gemini API to be read. Google may use submitted content (including images) to improve its products, and human reviewers may read it. The upload screen instructs users to cover or crop personal details first — or use manual entry / synthetic samples.
 - **Not engineering advice:** Wattmark is a buyer second-opinion tool, not a certified electrical engineering sign-off, roof inspection, or utility bill guarantee.
 - **Data provenance & known limits (as of 13 Dec 2026):**
   - `src/data/tariffs.json`: Read from NEPRA TRF-100 (`S.R.O. 279(I)/2026`), Prosumer Regulations (`S.R.O. 251(I)/2026`), `S.R.O. 1330(I)/2026`, and matched to the paisa on three real K-Electric bills: 98 units (Nov 2026) and 131 units (Oct 2026), both Protected, and 271 units (Dec 2026), Time-of-Use. Together they confirm both Protected tiers, the Time-of-Use peak, off-peak and fixed charges, QTA, FFCA, PHL (Rs 0.43 Protected, Rs 3.23 otherwise), duty, 18% GST, and MUCT up to 300 units. Unprotected slab billing under 5 kW, net-billing bills, and DISCO bill layouts remain unconfirmed on real bills.
@@ -105,6 +105,6 @@ npm run dev
 ```bash
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint
-npm test            # vitest run (41 tests across 5 files)
+npm test            # vitest run (49 tests across 6 files)
 npm run build       # next build
 ```
