@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Check,
   FileText,
-  Loader2,
   ReceiptText,
   Trash2,
   TriangleAlert,
@@ -72,14 +71,19 @@ function DropZone({
           setOver(false);
           if (e.dataTransfer.files?.length) onFiles(e.dataTransfer.files);
         }}
-        className={`flex min-h-[148px] w-full flex-1 flex-col items-center justify-center gap-1 rounded-lg border-[1.5px] border-dashed px-5 py-6 text-center transition-colors duration-150 disabled:opacity-50 ${
+        className={`group flex min-h-[148px] w-full flex-1 flex-col items-center justify-center gap-1 rounded-lg border-[1.5px] border-dashed px-5 py-6 text-center transition-colors duration-150 disabled:opacity-50 ${
           over
             ? "border-accent bg-accent-soft"
             : "border-line-strong bg-sunken hover:border-accent hover:bg-accent-soft"
         }`}
       >
-        <Icon className="mb-1 h-6 w-6 text-accent" strokeWidth={1.7} />
-        <span className="text-[15px] font-semibold text-ink">{title}</span>
+        <Icon
+          className={`mb-1 h-6 w-6 text-accent transition-transform duration-200 ease-[var(--ease)] ${
+            over ? "-translate-y-2 scale-125 -rotate-6" : "group-hover:-translate-y-1 group-hover:-rotate-6"
+          }`}
+          strokeWidth={1.7}
+        />
+        <span className="text-[15px] font-semibold text-ink">{over ? "Let go to add it" : title}</span>
         <span className="text-[13px] text-ink-3">{note}</span>
       </button>
     </>
@@ -100,11 +104,11 @@ function LoadedFile({
   onRemove: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-line px-3 py-2">
+    <div className="sweep flex items-center gap-3 rounded-lg border border-line px-3 py-2">
       {problem ? (
         <TriangleAlert className="h-5 w-5 shrink-0 text-warn" strokeWidth={1.8} />
       ) : (
-        <Check className="h-5 w-5 shrink-0 text-good" strokeWidth={2.2} />
+        <Check className="ink-icon h-5 w-5 shrink-0 text-good" strokeWidth={2.2} />
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-[14px] font-semibold text-ink">{name}</p>
@@ -114,6 +118,17 @@ function LoadedFile({
         <Trash2 className="h-4 w-4" strokeWidth={1.7} />
       </Button>
     </div>
+  );
+}
+
+/** Shown while a file is being read: the marker runs down the page. */
+function ReadingPage() {
+  return (
+    <svg viewBox="0 0 16 20" aria-hidden="true" className="-my-1 h-5 w-4 shrink-0 text-accent">
+      <rect x="1" y="1" width="14" height="18" rx="1.5" fill="#fff" stroke="currentColor" strokeWidth="1.6" />
+      <path className="reading" d="M3 5.5 H13" stroke="var(--marker)" strokeWidth="3.5" />
+      <path d="M4 5.5 H12 M4 10 H11 M4 14.5 H9" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -428,7 +443,7 @@ function UploadScreenContent() {
               role="status"
               className="flex items-center gap-3 border-b border-line bg-accent-soft px-4 py-2.5 text-[14px] font-semibold text-ink sm:px-5"
             >
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent" />
+              <ReadingPage />
               {statusMsg ?? "Working on it"}
             </p>
           ) : null}

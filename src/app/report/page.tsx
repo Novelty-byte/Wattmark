@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Printer } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
+import { Crow } from "@/components/crow";
 import { FlowBar, PageTitle } from "@/components/flow-bar";
 import { BillReport } from "@/components/report/bill-report";
 import { QuoteReport } from "@/components/report/quote-report";
@@ -49,10 +50,13 @@ export default function ReportPage() {
           <Button type="button" onClick={() => push("/upload")} className="mt-5">
             Add a document
           </Button>
-          <Sheet className="mt-8">
-            <SheetHeader title="Or open a finished sample" />
-            <SampleReports />
-          </Sheet>
+          <div className="relative mt-8">
+            <Crow className="crow-ink crow-left right-8" />
+            <Sheet>
+              <SheetHeader title="Or open a finished sample" />
+              <SampleReports />
+            </Sheet>
+          </div>
         </div>
       </>
     );

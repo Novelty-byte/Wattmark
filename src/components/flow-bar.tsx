@@ -30,14 +30,17 @@ export function FlowBar({
                 className={`items-center gap-1 sm:gap-2 ${active ? "flex" : "hidden sm:flex"}`}
               >
                 {index > 0 ? (
-                  <span aria-hidden="true" className="hidden h-px w-5 bg-line-strong sm:block" />
+                  <span
+                    aria-hidden="true"
+                    className={`hidden h-px w-5 sm:block ${step.id <= current ? "sweep bg-good" : "bg-line-strong"}`}
+                  />
                 ) : null}
                 {done ? (
                   <ScribbleLink
                     href={step.href}
                     className="inline-flex h-8 items-center gap-1.5 rounded-md px-1.5 text-ink-2 hover:text-accent"
                   >
-                    <Check className="h-4 w-4 text-good" strokeWidth={2.2} />
+                    <Check className="ink-icon h-4 w-4 text-good" strokeWidth={2.2} />
                     {step.label}
                   </ScribbleLink>
                 ) : (
@@ -46,7 +49,7 @@ export function FlowBar({
                   >
                     <span
                       className={`flex h-5 w-5 items-center justify-center rounded-full text-[12px] ${
-                        active ? "bg-navy text-white" : "bg-ground text-ink-3"
+                        active ? "pop bg-navy text-white" : "bg-ground text-ink-3"
                       }`}
                     >
                       {step.id}

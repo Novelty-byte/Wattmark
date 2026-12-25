@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useId, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
+import { Crow } from "@/components/crow";
 import { FlowBar, PageTitle } from "@/components/flow-bar";
 import { SampleReports } from "@/components/sample-reports";
 import { useScribbleRouter } from "@/components/scribble-transition";
@@ -22,7 +23,7 @@ import { plural } from "@/lib/format";
 const CONTROL =
   "h-10 w-full rounded-lg border px-3 text-[15px] text-ink transition-colors duration-150 placeholder:text-ink-3 hover:border-ink-3 focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/30";
 
-function Preview({ urls, label }: { urls: string[]; label: string }) {
+function Preview({ urls, label, wasRead }: { urls: string[]; label: string; wasRead: boolean }) {
   const [pageIdx, setPageIdx] = useState(0);
   const page = Math.min(pageIdx, urls.length - 1);
 
@@ -56,12 +57,15 @@ function Preview({ urls, label }: { urls: string[]; label: string }) {
           </div>
         ) : null}
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={urls[page]}
-        alt={`${label}, page ${page + 1}`}
-        className="max-h-[calc(100vh-190px)] w-full bg-white object-contain"
-      />
+      <div className="relative">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={urls[page]}
+          alt={`${label}, page ${page + 1}`}
+          className="max-h-[calc(100vh-190px)] w-full bg-white object-contain"
+        />
+        {wasRead ? <span aria-hidden="true" className="scan-pass" /> : null}
+      </div>
     </Sheet>
   );
 }
@@ -82,10 +86,11 @@ function FieldRow({
   onChange: (value: string) => void;
 }) {
   const id = useId();
+  const [wasFlagged] = useState(meta.needsReview);
   const control = `${CONTROL} ${meta.needsReview ? "border-warn-line bg-warn-soft" : "border-line-strong bg-surface"}`;
 
   return (
-    <div className="grid items-center gap-x-4 gap-y-1.5 px-4 py-2 sm:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,6fr)] sm:px-5">
+    <div className="group grid items-center gap-x-4 gap-y-1.5 px-4 py-2 sm:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,6fr)] sm:px-5">
       <label htmlFor={id} className="text-[14px] leading-snug font-medium text-ink">
         {label}
       </label>
@@ -119,8 +124,17 @@ function FieldRow({
             <TriangleAlert className="h-3.5 w-3.5" strokeWidth={2} />
             Check this
           </Tag>
+        ) : wasFlagged ? (
+          <Tag tone="good">
+            <Check className="ink-icon h-3.5 w-3.5" strokeWidth={2.4} />
+            Checked
+          </Tag>
         ) : null}
-        {meta.quote ? <q className="min-w-0 break-words">{meta.quote}</q> : null}
+        {meta.quote ? (
+          <q className="min-w-0 break-words">
+            <span className="read-from">{meta.quote}</span>
+          </q>
+        ) : null}
       </div>
     </div>
   );
@@ -163,7 +177,12 @@ function Choices<T extends string | number>({
               name={legend}
               checked={value === opt.value}
               onChange={() => onChange(opt.value)}
-              className="sr-only"
+              className="peer sr-only"
+            />
+            <Check
+              aria-hidden="true"
+              className="absolute top-3 right-3 hidden h-4 w-4 peer-checked:block peer-checked:[&>*]:[animation:ink-icon_300ms_ease-out_both] [&>*]:[stroke-dasharray:60_66]"
+              strokeWidth={2.4}
             />
             <span className="block text-[14px] font-semibold">{opt.title}</span>
             {opt.desc ? (
@@ -299,10 +318,13 @@ export default function ConfirmPage() {
           <Button type="button" onClick={() => push("/upload")} className="mt-5">
             Add a document
           </Button>
-          <Sheet className="mt-8">
-            <SheetHeader title="Or open a finished sample" />
-            <SampleReports />
-          </Sheet>
+          <div className="relative mt-8">
+            <Crow className="crow-ink crow-left right-8" />
+            <Sheet>
+              <SheetHeader title="Or open a finished sample" />
+              <SampleReports />
+            </Sheet>
+          </div>
         </div>
       </>
     );
@@ -435,7 +457,11 @@ export default function ConfirmPage() {
           }
         >
           {previewUrls.length > 0 && active ? (
-            <Preview urls={previewUrls} label={active.sourceName} />
+            <Preview
+              urls={previewUrls}
+              label={active.sourceName}
+              wasRead={!active.extractionError}
+            />
           ) : null}
 
           <div className="min-w-0 space-y-5">

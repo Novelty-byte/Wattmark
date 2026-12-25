@@ -16,6 +16,7 @@ import type { PaybackPoint } from "@/core/types";
 import { AXIS_TICK, GRID, TOOLTIP_STYLE } from "@/components/report/chart-style";
 import { Sheet, SheetHeader } from "@/components/ui/sheet";
 import { formatLakh, formatPkr } from "@/lib/format";
+import { watchSeen } from "@/lib/watch-seen";
 
 const CLAIMED = "#7d828b";
 const REAL = "#00205b";
@@ -41,7 +42,7 @@ export function PaybackChart({
     claimedPaybackYears !== null && Math.abs(claimCrossing - claimedPaybackYears) < 0.4;
 
   return (
-    <Sheet className="flex flex-col">
+    <Sheet ref={watchSeen} className="flex flex-col">
       <SheetHeader
         title="When the savings cover the cost"
         note="Total saved after each year, against the all-in cost"
@@ -64,7 +65,7 @@ export function PaybackChart({
         </ul>
       </SheetHeader>
 
-      <div className="h-[300px] w-full py-3 pr-3 pl-1 sm:pr-5 lg:h-auto lg:min-h-[320px] lg:flex-1">
+      <div className="chart-drawn h-[300px] w-full py-3 pr-3 pl-1 sm:pr-5 lg:h-auto lg:min-h-[320px] lg:flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 22, right: 14, left: 4, bottom: 0 }}>
             <CartesianGrid stroke={GRID} vertical={false} />

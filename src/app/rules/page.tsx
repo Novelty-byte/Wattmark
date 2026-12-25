@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PageTitle } from "@/components/flow-bar";
+import { Seen } from "@/components/seen";
+import { RuleSketch } from "@/components/sketch";
 import { Sheet } from "@/components/ui/sheet";
 
 export const metadata: Metadata = {
@@ -76,16 +78,22 @@ export default function RulesPage() {
       <Sheet>
         <ul className="divide-y divide-line">
           {RULES.map((rule) => (
-            <li
+            <Seen
+              as="li"
+              replay
               key={rule.id}
-              className="grid gap-x-8 gap-y-2.5 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+              className="grid gap-x-6 gap-y-2.5 px-4 py-4 transition-colors duration-150 hover:bg-sunken sm:px-5 lg:grid-cols-[80px_minmax(0,5fr)_minmax(0,6fr)]"
             >
-              <div>
-                <h2 className="text-[15px] leading-snug font-semibold text-ink">
-                  <span className="mr-2 text-accent">{rule.id}</span>
-                  {rule.title}
-                </h2>
-                <p className="mt-1 text-[14px] leading-snug text-ink-2">{rule.why}</p>
+              {/* Beside the text on a wide screen, wrapped by it on a phone */}
+              <div className="lg:contents">
+                <RuleSketch id={rule.id} className="float-right ml-4 lg:float-none lg:ml-0" />
+                <div>
+                  <h2 className="text-[15px] leading-snug font-semibold text-ink">
+                    <span className="mr-2 text-accent">{rule.id}</span>
+                    {rule.title}
+                  </h2>
+                  <p className="mt-1 text-[14px] leading-snug text-ink-2">{rule.why}</p>
+                </div>
               </div>
               <p className="text-[14px] leading-snug text-ink-2">
                 <span className="block text-[13px] text-ink-3">
@@ -93,7 +101,7 @@ export default function RulesPage() {
                 </span>
                 <span className="text-ink">{rule.flags}</span>
               </p>
-            </li>
+            </Seen>
           ))}
         </ul>
       </Sheet>

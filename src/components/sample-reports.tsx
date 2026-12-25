@@ -45,11 +45,13 @@ export function SampleReports() {
             className="group flex w-full items-center justify-between gap-4 px-4 py-2.5 text-left transition-colors duration-150 hover:bg-accent-soft sm:px-5"
           >
             <span>
-              <span className="block text-[14px] font-semibold text-ink">{sample.title}</span>
+              <span className="block text-[14px] font-semibold text-ink">
+                <span className="pen-line">{sample.title}</span>
+              </span>
               <span className="block text-[13px] leading-snug text-ink-3">{sample.detail}</span>
             </span>
             <ArrowRight
-              className="h-4 w-4 shrink-0 text-accent transition-transform duration-150 group-hover:translate-x-0.5"
+              className="h-4 w-4 shrink-0 text-accent transition-transform duration-150 group-hover:translate-x-1"
               strokeWidth={2}
             />
           </button>

@@ -16,6 +16,7 @@ import {
 import type { MonthlyUnitRecord } from "@/core/types";
 import { AXIS_TICK, GRID, TOOLTIP_STYLE } from "@/components/report/chart-style";
 import { Sheet, SheetHeader } from "@/components/ui/sheet";
+import { watchSeen } from "@/lib/watch-seen";
 
 /** Monthly units. Pass a cap for homes the 200-unit rule applies to; Time-of-Use homes have none. */
 export function UnitsChart({
@@ -34,7 +35,7 @@ export function UnitsChart({
   const labelled = history.findIndex((h) => h.units === highest);
 
   return (
-    <Sheet className="flex flex-col">
+    <Sheet ref={watchSeen} className="flex flex-col">
       <SheetHeader
         title={`Units used, last ${history.length} months`}
         note={
@@ -67,7 +68,7 @@ export function UnitsChart({
         </ul>
       </SheetHeader>
 
-      <div className="h-[280px] w-full py-3 pr-3 pl-1 sm:pr-5 lg:h-auto lg:min-h-[300px] lg:flex-1">
+      <div className="chart-drawn h-[280px] w-full py-3 pr-3 pl-1 sm:pr-5 lg:h-auto lg:min-h-[300px] lg:flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={history} margin={{ top: 18, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={GRID} vertical={false} />

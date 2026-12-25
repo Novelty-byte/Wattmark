@@ -2,6 +2,7 @@ import React from "react";
 import { Check, CircleHelp, TriangleAlert, X } from "lucide-react";
 import type { RuleResult } from "@/core/types";
 import { Sheet, SheetHeader, Tag } from "@/components/ui/sheet";
+import { watchSeen } from "@/lib/watch-seen";
 
 function describe(rule: RuleResult) {
   if (rule.state === "red_flag") {
@@ -32,18 +33,22 @@ export function RuleFindings({ rules }: { rules: RuleResult[] }) {
     <Sheet>
       <SheetHeader title="What each check found" note="Worst first" />
       <ul className="divide-y divide-line">
-        {sorted.map(({ rule, status }) => {
+        {sorted.map(({ rule, status }, i) => {
+          const flagged = status.tone === "bad";
           const Icon = status.icon;
           return (
             <li
               key={rule.id}
+              ref={watchSeen}
               className="grid gap-x-5 gap-y-1.5 px-4 py-3 sm:grid-cols-[118px_minmax(0,1fr)] sm:px-5"
             >
-              <div>
-                <Tag tone={status.tone}>
-                  <Icon className="h-3.5 w-3.5" strokeWidth={2.4} />
-                  {status.label}
-                </Tag>
+              <div style={{ "--d": `${150 + Math.min(i, 5) * 110}ms` } as React.CSSProperties}>
+                <span className={flagged ? "stamp rounded-md outline-[1.5px] -outline-offset-1 outline-bad" : "inline-flex"}>
+                  <Tag tone={status.tone}>
+                    <Icon className={`h-3.5 w-3.5 ${flagged ? "" : "ink-icon"}`} strokeWidth={2.4} />
+                    {status.label}
+                  </Tag>
+                </span>
               </div>
               <div>
                 <h3 className="text-[14px] leading-6 font-semibold text-ink">

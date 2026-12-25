@@ -33,7 +33,9 @@ Built to read like an electricity bill someone has gone over with a marker: rule
 - **Colours come from the logo:** navy for actions and data, bolt yellow for the marker, green and red only for a state. No gradients, glows or decorative shadows. Tokens live in `src/app/globals.css`.
 - **One container:** `src/components/ui/sheet.tsx` (`Sheet`, `SheetHeader`, `Statement`, `StatementRow`, `Segmented`). Sections inside a sheet are split by hairlines, not by more boxes.
 - **Live bill on the home page:** the slider is the chart's own x-axis, and every line under it comes from the rule engine (`workedBillLines`).
-- **Motion:** the blue scribble between pages (one marker line sized to the screen, which lifts only once the next page has loaded), the marker stroke, and totals that count to a new value. All of it respects `prefers-reduced-motion`.
+- **Power line:** a wire with house crows runs across the top of the home page. Current runs along it as the units change, and the crows scatter when the bill crosses 200 units. The unit count is a set of meter drums.
+- **Sketches:** each rule on `/rules` has a small drawing of what it catches (`src/components/sketch.tsx`). Red is always the part that gets flagged.
+- **Motion:** the blue scribble between pages (one marker line sized to the screen, which lifts only once the next page has loaded), the marker stroke, totals that count to a new value, and ink: ticks are drawn, red flags are stamped, charts are plotted. Ink waits until it is scrolled to (`src/lib/watch-seen.ts`). All of it respects `prefers-reduced-motion`, and printing never depends on it.
 
 ---
 

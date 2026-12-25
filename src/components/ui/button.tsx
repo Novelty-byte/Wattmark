@@ -11,7 +11,7 @@ const buttonVariants = cva(
         secondary:
           "border border-line-strong bg-surface text-ink hover:border-ink-3 hover:bg-sunken",
         ghost: "text-ink-2 hover:bg-ground hover:text-ink",
-        marker: "bg-marker text-navy hover:bg-[#ffd24d]",
+        marker: "marker-button bg-marker text-navy",
         onNavy: "border border-[#5f7cb3] text-white hover:border-white hover:bg-white/8",
       },
       size: {

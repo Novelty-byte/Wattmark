@@ -11,6 +11,7 @@ import { PaybackChart } from "@/components/report/payback-chart";
 import { RuleFindings } from "@/components/report/rule-findings";
 import { Marked, Sheet, SheetHeader, Statement, StatementRow } from "@/components/ui/sheet";
 import { formatDate, formatPkr, plural } from "@/lib/format";
+import { watchSeen } from "@/lib/watch-seen";
 
 function CostStatement({
   audit,
@@ -85,13 +86,13 @@ function EnergyFit({ audit }: { audit: QuoteAuditFindings }) {
         title="Where a year of solar goes"
         note={`${kwh(eb.annualGenKwh)} made by ${eb.dcKw} kW in ${eb.cityName}, ${kwh(eb.annualConsumptionKwh)} used at home${eb.isEstimate ? ", estimated" : ""}`}
       />
-      <div className="px-4 py-4 sm:px-5">
-        <div className="flex h-7 gap-0.5" aria-hidden="true">
-          <div className="rounded bg-accent" style={{ width: `${100 - exported}%` }} />
-          <div className="rounded bg-[#ffc61a]" style={{ width: `${exported}%` }} />
+      <div ref={watchSeen} className="shares px-4 py-4 sm:px-5">
+        <div className="sweep flex h-7 gap-0.5" aria-hidden="true">
+          <div data-share="home" className="rounded bg-accent transition-[width,opacity] duration-300" style={{ width: `${100 - exported}%` }} />
+          <div data-share="grid" className="rounded bg-[#ffc61a] transition-[width,opacity] duration-300" style={{ width: `${exported}%` }} />
         </div>
         <dl className="mt-3 grid gap-3 text-[14px]">
-          <div>
+          <div data-share="home">
             <dt className="flex items-center gap-2 font-semibold text-ink">
               <span className="h-3 w-3 rounded-[3px] bg-accent" />
               Used at home, {100 - exported}%
@@ -101,7 +102,7 @@ function EnergyFit({ audit }: { audit: QuoteAuditFindings }) {
               {eb.batteryShiftKwh > 0 ? `. ${kwh(eb.batteryShiftKwh)} of it through the battery` : ""}
             </dd>
           </div>
-          <div>
+          <div data-share="grid">
             <dt className="flex items-center gap-2 font-semibold text-ink">
               <span className="h-3 w-3 rounded-[3px] bg-[#ffc61a]" />
               Sent to the grid, {exported}%
@@ -163,6 +164,7 @@ export function QuoteReport({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
         {audit.paybackCurve.length > 0 && costMid !== null ? (
           <PaybackChart
+            key={audit.quoteId}
             data={audit.paybackCurve}
             claimedPaybackYears={claimedPaybackYears}
             realisticPaybackYears={real}
@@ -182,10 +184,10 @@ export function QuoteReport({
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-5">
-          <RuleFindings rules={audit.rules} />
+          <RuleFindings key={audit.quoteId} rules={audit.rules} />
         </div>
         <div className="space-y-5">
-          <BoqBreakdownCard summary={audit.missingBoq} />
+          <BoqBreakdownCard key={audit.quoteId} summary={audit.missingBoq} />
           <EnergyFit audit={audit} />
           {audit.batteryValue ? <BatteryValueCard data={audit.batteryValue} /> : null}
         </div>

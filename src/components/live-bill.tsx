@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { tariffs, workedBillLines, type WorkedBillLine } from "@/core";
 import touBill from "@/core/fixtures/k-electric-tou-dec-2026-271-units.json";
 import { AnimatedNumber } from "@/components/animated-number";
+import { MeterDigits } from "@/components/meter-digits";
 import { Marked, Segmented, Statement, Tag, WorkedLines } from "@/components/ui/sheet";
 import { formatDate, formatPkr } from "@/lib/format";
 
@@ -52,41 +53,69 @@ const PROTECTED = curve("small", 0, CAP);
 const UNPROTECTED = curve("small", CAP + 1, AXIS.small.max);
 const TOU_CURVE = curve("tou", 0, AXIS.tou.max);
 
-function BillCurve({ home, units }: { home: HomeType; units: number }) {
+function BillCurve({
+  home,
+  units,
+  hint,
+  onPick,
+}: {
+  home: HomeType;
+  units: number;
+  hint: boolean;
+  onPick: (units: number) => void;
+}) {
   const { x, y } = home === "tou" ? TOU_CURVE : PROTECTED;
   const over = home === "small" && units > CAP;
+
+  // The chart can be dragged with a mouse or pen. On touch that would fight with scrolling the page.
+  const drag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch" || e.buttons !== 1) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const box = e.currentTarget.getBoundingClientRect();
+    onPick(Math.round(((e.clientX - box.left) / box.width) * AXIS[home].max));
+  };
+
   return (
-    <div className="relative h-[148px] border-b-2 border-line-strong sm:h-[168px]" aria-hidden="true">
+    <div
+      className="relative h-[148px] cursor-ew-resize border-b-2 border-line-strong select-none sm:h-[168px]"
+      aria-hidden="true"
+      onPointerDown={drag}
+      onPointerMove={drag}
+    >
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         {home === "small" ? (
           <>
-            <path d={PROTECTED.area} fill="var(--accent)" opacity="0.1" />
-            <path d={UNPROTECTED.area} fill="var(--bad)" opacity="0.09" />
-            <path
-              d={`M${x(CAP)},${y(CAP)}L${x(CAP + 1)},${y(CAP + 1)}`}
-              stroke="var(--bad)"
-              strokeWidth="2.5"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              d={PROTECTED.line}
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              d={UNPROTECTED.line}
-              fill="none"
-              stroke="var(--bad)"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
+            <g className="sweep">
+              <path d={PROTECTED.area} fill="var(--accent)" opacity="0.1" />
+              <path
+                d={PROTECTED.line}
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+            <g className="sweep" style={{ "--d": "650ms" } as React.CSSProperties}>
+              <path d={UNPROTECTED.area} fill="var(--bad)" opacity="0.09" />
+              <path
+                d={`M${x(CAP)},${y(CAP)}L${x(CAP + 1)},${y(CAP + 1)}`}
+                stroke="var(--bad)"
+                strokeWidth="2.5"
+                vectorEffect="non-scaling-stroke"
+              />
+              <path
+                d={UNPROTECTED.line}
+                fill="none"
+                stroke="var(--bad)"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
           </>
         ) : (
-          <>
+          <g className="sweep">
             <path d={TOU_CURVE.area} fill="var(--accent)" opacity="0.1" />
             <path
               d={TOU_CURVE.line}
@@ -95,7 +124,7 @@ function BillCurve({ home, units }: { home: HomeType; units: number }) {
               strokeWidth="2.5"
               vectorEffect="non-scaling-stroke"
             />
-          </>
+          </g>
         )}
       </svg>
 
@@ -105,6 +134,23 @@ function BillCurve({ home, units }: { home: HomeType; units: number }) {
 
       {home === "small" ? (
         <p className="absolute top-[26%] right-[calc(50%+14px)] text-right text-[13px] leading-tight text-ink-2">
+          {over ? (
+            <svg
+              viewBox="0 0 120 60"
+              preserveAspectRatio="none"
+              className="absolute -inset-x-3.5 -top-3 h-[62px] w-[calc(100%+28px)] text-bad"
+            >
+              <path
+                className="ink"
+                pathLength={1}
+                d="M88 6 C52 -1 10 6 5 28 C1 50 40 57 70 55 C102 53 118 42 115 26 C112 10 76 3 40 9"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          ) : null}
           <span className="block text-[17px] font-semibold text-ink">+{formatPkr(JUMP_PKR)}</span>
           for unit {CAP + 1}
         </p>
@@ -115,12 +161,31 @@ function BillCurve({ home, units }: { home: HomeType; units: number }) {
         </p>
       )}
 
+      {hint ? (
+        <p className="absolute bottom-4 left-[calc(50%+18px)] flex items-center gap-2 text-[13px] font-semibold text-bad">
+          Drag past {CAP}
+          <svg viewBox="0 0 34 14" className="h-3.5 w-[34px]">
+            <path
+              className="ink"
+              pathLength={1}
+              style={{ "--d": "1300ms" } as React.CSSProperties}
+              d="M2 9 C10 4 20 4 31 7 M25 2 L31.5 7.2 L24 12"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </p>
+      ) : null}
+
       <span
         className="absolute top-0 bottom-0 w-px bg-line-strong"
         style={{ left: `${x(units)}%` }}
       />
       <span
-        className={`absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-surface ${
+        className={`absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-surface transition-[top] duration-150 ${
           over ? "bg-bad" : "bg-accent"
         }`}
         style={{ left: `${x(units)}%`, top: `${y(units)}%` }}
@@ -129,20 +194,29 @@ function BillCurve({ home, units }: { home: HomeType; units: number }) {
   );
 }
 
-export function LiveBill() {
+export function LiveBill({
+  onReading,
+}: {
+  onReading?: (reading: { units: number; over: boolean }) => void;
+}) {
   const [home, setHome] = useState<HomeType>("small");
   const [unitsByHome, setUnitsByHome] = useState<Record<HomeType, number>>({
     small: CAP,
     tou: touBill.inputs.unitsThisMonth,
   });
+  const [touched, setTouched] = useState(false);
   const units = unitsByHome[home];
   const { max, ticks } = AXIS[home];
   const lines = linesFor(home, units);
   const total = totalFor(home, units);
   const over = home === "small" && units > CAP;
 
-  const setUnits = (next: number) =>
+  const setUnits = (next: number) => {
+    setTouched(true);
     setUnitsByHome((prev) => ({ ...prev, [home]: Math.min(max, Math.max(1, next)) }));
+  };
+
+  useEffect(() => onReading?.({ units, over }), [onReading, units, over]);
 
   return (
     <section
@@ -163,7 +237,12 @@ export function LiveBill() {
       </div>
 
       <div className="px-4 pt-4 pb-3 sm:px-5">
-        <BillCurve home={home} units={units} />
+        <BillCurve
+          home={home}
+          units={units}
+          hint={home === "small" && !touched}
+          onPick={setUnits}
+        />
         <input
           type="range"
           aria-label="Units used in the month"
@@ -199,7 +278,9 @@ export function LiveBill() {
             >
               <Minus className="h-4 w-4" strokeWidth={2} />
             </button>
-            <p className="display w-[74px] text-center text-[28px]">{units}</p>
+            <p className="display w-[74px]">
+              <MeterDigits value={units} places={home === "tou" ? 4 : 3} />
+            </p>
             <button
               type="button"
               aria-label="One unit more"
@@ -209,12 +290,14 @@ export function LiveBill() {
               <Plus className="h-4 w-4" strokeWidth={2} />
             </button>
           </div>
-          <Tag tone={home === "tou" ? "neutral" : over ? "bad" : "good"}>
-            {home === "tou" ? "Time-of-Use" : over ? "Unprotected" : "Protected"}
-          </Tag>
+          <span key={String(over)} className={over ? "stamp" : "inline-flex"}>
+            <Tag tone={home === "tou" ? "neutral" : over ? "bad" : "good"}>
+              {home === "tou" ? "Time-of-Use" : over ? "Unprotected" : "Protected"}
+            </Tag>
+          </span>
         </div>
 
-        <div className="px-4 py-2 sm:px-5">
+        <div className="flex flex-col justify-end px-4 py-2 sm:min-h-[177px] sm:px-5">
           <Statement>
             <WorkedLines lines={lines} />
             <div className="flex items-baseline justify-between gap-4 pt-2.5 pb-1.5">

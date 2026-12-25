@@ -57,6 +57,7 @@ export function ScribbleTransitionProvider({
     widths.current = [lineWidth, fullWidth];
     path.setAttribute("d", d);
     overlay.style.visibility = "visible";
+    document.documentElement.dataset.scribble = "";
     // The marker presses down over the second half, which closes the gaps between the strokes.
     path.animate(
       { strokeWidth: [lineWidth, lineWidth * 1.1, fullWidth], offset: [0, 0.5, 1] },
@@ -82,6 +83,8 @@ export function ScribbleTransitionProvider({
     const path = pathRef.current;
     if (!covered || !overlay || !path) return;
     drawing.current = false;
+    // Ink on the new page waits (see globals.css) until enough of the line is gone to watch it.
+    window.setTimeout(() => delete document.documentElement.dataset.scribble, LIFT_MS * 0.55);
     const [lineWidth, fullWidth] = widths.current;
     path.animate(
       { strokeWidth: [fullWidth, lineWidth * 1.1, lineWidth], offset: [0, 0.5, 1] },

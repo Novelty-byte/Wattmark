@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { BillChecks } from "@/components/bill-checks";
 import { PageTitle } from "@/components/flow-bar";
+import { Seen } from "@/components/seen";
 import { Sheet, SheetHeader, Statement, StatementRow } from "@/components/ui/sheet";
 import tariffs from "@/data/tariffs.json";
 import cityYields from "@/data/city_yields.json";
@@ -46,7 +47,7 @@ function Slabs({
         </thead>
         <tbody className="divide-y divide-line">
           {slabs.map((slab) => (
-            <tr key={slab.minUnits}>
+            <tr key={slab.minUnits} className="transition-colors duration-150 hover:bg-accent-soft">
               <th scope="row" className={`${TD} font-medium`}>
                 {units(slab.minUnits, slab.maxUnits)}
               </th>
@@ -178,18 +179,26 @@ export default function RatesPage() {
       <Sheet className="grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
         <section>
           <SheetHeader title="Units a year from each kW of panels" note="PVGIS, best tilt, 14% losses" />
-          <ul className="px-4 py-3 text-[14px] sm:px-5">
-            {cities.map((city) => (
+          <Seen as="ul" replay className="px-4 py-3 text-[14px] sm:px-5">
+            {cities.map((city, i) => (
               <li key={city.id} className="grid grid-cols-[96px_1fr_auto] items-center gap-3 py-1.5">
                 <span className="font-medium text-ink">{city.name}</span>
-                <span className="h-3 rounded-r bg-accent" style={{ width: `${(city.annualKwhPerKwp / best) * 100}%` }} />
+                <span
+                  className="sweep h-3 rounded-r bg-accent"
+                  style={
+                    {
+                      width: `${(city.annualKwhPerKwp / best) * 100}%`,
+                      "--d": `${i * 60}ms`,
+                    } as React.CSSProperties
+                  }
+                />
                 <span className="text-right text-ink-2">
                   {city.annualKwhPerKwp.toLocaleString("en-PK")}
                   <span className="ml-2 text-ink-3">{city.optimalTiltDeg}°</span>
                 </span>
               </li>
             ))}
-          </ul>
+          </Seen>
         </section>
         <section>
           <SheetHeader
@@ -229,7 +238,7 @@ export default function RatesPage() {
           </thead>
           <tbody className="divide-y divide-line">
             {boq.map(([key, item]) => (
-              <tr key={key}>
+              <tr key={key} className="transition-colors duration-150 hover:bg-accent-soft">
                 <th scope="row" className={`${TD} font-medium`}>
                   {item.label}
                 </th>

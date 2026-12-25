@@ -99,10 +99,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   onClick={() => item.mode && setMode(item.mode)}
                   aria-current={active ? "page" : undefined}
-                  className={`relative flex items-center rounded px-3 text-[14px] font-semibold transition-colors duration-150 ${
+                  className={`relative flex items-center rounded px-3 text-[14px] font-semibold transition-colors duration-150 after:absolute after:inset-x-3 after:-bottom-px after:h-[3px] after:origin-left after:transition-[scale] after:duration-200 after:ease-[var(--ease)] ${
                     active
-                      ? "text-ink after:absolute after:inset-x-3 after:-bottom-px after:h-[3px] after:bg-accent"
-                      : "text-ink-2 hover:text-ink"
+                      ? "text-ink after:bg-accent"
+                      : "text-ink-2 after:scale-x-0 after:bg-line-strong hover:text-ink hover:after:scale-x-100"
                   }`}
                 >
                   {item.label}
@@ -159,7 +159,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 active ? "text-accent" : "text-ink-3"
               }`}
             >
-              <Icon className="h-5 w-5" strokeWidth={active ? 2 : 1.6} />
+              <Icon className={`h-5 w-5 ${active ? "ink-icon" : ""}`} strokeWidth={active ? 2 : 1.6} />
               {item.shortLabel}
             </ScribbleLink>
           );

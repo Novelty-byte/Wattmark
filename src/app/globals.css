@@ -194,12 +194,484 @@ a {
   background: #ffffff;
 }
 
+/* ---------- Ink: things on paper are drawn, ticked and stamped ---------- */
+
+.ink {
+  stroke-dasharray: 1 1.1;
+  animation: ink-draw 480ms var(--ease) var(--d, 0ms) both;
+}
+
+/* Lucide icons, drawn stroke by stroke */
+.ink-icon > * {
+  stroke-dasharray: 60 66;
+  animation: ink-icon 420ms ease-out var(--d, 0ms) both;
+}
+
+.sweep {
+  animation: ink-sweep 600ms var(--ease) var(--d, 0ms) both;
+}
+
+.rise {
+  animation: ink-rise 520ms var(--ease) var(--d, 0ms) both;
+}
+
+.pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ink-pop 280ms var(--ease) var(--d, 0ms) both;
+}
+
+.shift {
+  animation: ink-shift 620ms var(--ease) var(--d, 0ms) both;
+}
+
+.swing {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: ink-swing 260ms var(--ease) var(--d, 0ms) both;
+}
+
+.go-out {
+  animation: ink-go-out 420ms linear var(--d, 0ms) both;
+}
+
+/* A rubber stamp comes down on the paper, and stays slightly crooked */
+.stamp {
+  display: inline-flex;
+  rotate: -2deg;
+  animation: stamp 260ms cubic-bezier(0.3, 0, 0.2, 1) var(--d, 0ms) both;
+}
+
+@keyframes ink-draw {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ink-icon {
+  from {
+    stroke-dashoffset: 63;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ink-sweep {
+  from {
+    clip-path: inset(-20% 100% -20% -20%);
+  }
+  to {
+    clip-path: inset(-20%);
+  }
+}
+
+@keyframes ink-rise {
+  from {
+    clip-path: inset(100% -20% -20% -20%);
+  }
+  to {
+    clip-path: inset(-20%);
+  }
+}
+
+@keyframes ink-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@keyframes ink-shift {
+  from {
+    transform: translate(var(--from));
+  }
+}
+
+@keyframes ink-swing {
+  from {
+    transform: rotate(38deg);
+  }
+}
+
+@keyframes ink-go-out {
+  0%,
+  30%,
+  50% {
+    opacity: 1;
+  }
+  40%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+    rotate: -9deg;
+  }
+}
+
+/* Ink waits until it is scrolled to (see watch-seen.ts), and until the page scribble has lifted */
+[data-seen="no"],
+[data-seen="no"] *,
+[data-scribble] main *,
+[data-scribble] main *::before {
+  animation-play-state: paused;
+}
+
+/* Recharts draws its own SVG, so its lines, dots and bars are picked out by class */
+.chart-drawn .recharts-line {
+  animation: ink-sweep 900ms cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+
+.chart-drawn .recharts-reference-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ink-pop 280ms var(--ease) 700ms both;
+}
+
+.chart-drawn .recharts-bar-rectangles {
+  animation: ink-rise 700ms var(--ease) both;
+}
+
+/* ---------- Under the pointer ---------- */
+
+/* The marker goes over the button a second time */
+.marker-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.marker-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -8px;
+  background: #ffd75c;
+  border-radius: 0 40px 12px 0 / 0 50% 40% 0;
+  transform: translateX(-102%);
+  transition: transform 320ms var(--ease);
+}
+
+/* A pen line under a title, drawn left to right */
+.pen-line {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 5' preserveAspectRatio='none'%3E%3Cpath d='M1 3.2C22 1.4 41 1.6 62 2.6S101 3.8 119 1.8' fill='none' stroke='%2300205b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat 0 100% / 0% 5px;
+  padding-bottom: 3px;
+  transition: background-size 260ms var(--ease);
+}
+
+/* The words a figure was read from, marked while you work on that figure */
+.read-from {
+  background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 50% / 0% 100%;
+  padding-block: 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    background-size 320ms var(--ease),
+    color 150ms;
+}
+
+.group:focus-within .read-from {
+  background-size: 100% 100%;
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .marker-button:hover::before {
+    transform: none;
+  }
+
+  .group:hover .pen-line {
+    background-size: 100% 5px;
+  }
+
+  /* Pointing at one share of the solar, or its label, fades the other in the bar */
+  .shares:has([data-share="home"]:hover) .sweep [data-share="grid"],
+  .shares:has([data-share="grid"]:hover) .sweep [data-share="home"] {
+    opacity: 0.3;
+  }
+}
+
+.group:focus-visible .pen-line {
+  background-size: 100% 5px;
+}
+
+/* ---------- The power line and its crows ---------- */
+
+.wire path {
+  fill: none;
+  stroke: #5b76ab;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.wire-current {
+  clip-path: inset(0 100% 0 0);
+}
+
+.wire-current path {
+  stroke: var(--marker);
+  stroke-width: 2.5;
+}
+
+.crow {
+  --crow: #a9bbdf;
+  --crow-wing: #8aa1cf;
+  --crow-neck: #dde6f7;
+  --crow-eye: var(--navy);
+  position: absolute;
+  width: 20px;
+  aspect-ratio: 48 / 40;
+  translate: 0 -97%;
+  pointer-events: auto;
+}
+
+.crow.crow-left {
+  scale: -1 1;
+}
+
+.crow.crow-ink {
+  --crow: #131a29;
+  --crow-wing: #2b3a5c;
+  --crow-neck: #8d94a1;
+  --crow-eye: #ffffff;
+}
+
+@media (min-width: 1024px) {
+  .crow {
+    width: 27px;
+  }
+}
+
+.crow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition:
+    transform 620ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    opacity 200ms;
+}
+
+.crow[data-gone] svg {
+  transform: translate(var(--fly, 60px, -34px)) rotate(-10deg);
+  opacity: 0;
+  transition:
+    transform 960ms cubic-bezier(0.4, 0.1, 0.7, 0.7),
+    opacity 300ms 640ms;
+}
+
+.crow-body {
+  fill: var(--crow);
+}
+
+.crow-wing {
+  fill: var(--crow-wing);
+}
+
+.crow-neck {
+  fill: var(--crow-neck);
+}
+
+.crow-eye {
+  fill: var(--crow-eye);
+}
+
+.crow-leg {
+  fill: none;
+  stroke: var(--crow);
+  stroke-width: 1.8;
+}
+
+/* It looks around a few times after landing, then settles */
+.crow-head {
+  transform-origin: 33px 14px;
+  animation: crow-look 5s ease-in-out 1s 3;
+}
+
+.crow-perched {
+  transition: visibility 0s 520ms;
+}
+
+.crow-flying {
+  visibility: hidden;
+  transition: visibility 0s 520ms;
+}
+
+.crow[data-gone] .crow-perched {
+  visibility: hidden;
+  transition-delay: 0s;
+}
+
+.crow[data-gone] .crow-flying {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.crow-flap {
+  transform-origin: 24px 19px;
+  animation: crow-land 130ms ease-in-out 4 alternate;
+}
+
+.crow[data-gone] .crow-flap {
+  animation: crow-leave 120ms ease-in-out 9 alternate;
+}
+
+@keyframes crow-look {
+  0%,
+  40%,
+  58%,
+  100% {
+    transform: none;
+  }
+  44%,
+  54% {
+    transform: rotate(16deg) translateY(1px);
+  }
+}
+
+@keyframes crow-leave {
+  to {
+    transform: scaleY(-0.7);
+  }
+}
+
+@keyframes crow-land {
+  to {
+    transform: scaleY(-0.5);
+  }
+}
+
+/* ---------- Meter drums ---------- */
+
+.meter {
+  --h: 34px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  color: #ffffff;
+  font-size: 25px;
+  line-height: var(--h);
+  letter-spacing: 0;
+}
+
+.meter[data-places="4"] {
+  font-size: 22px;
+}
+
+.meter-window {
+  position: relative;
+  flex: 1;
+  height: var(--h);
+  overflow: hidden;
+  background: var(--navy);
+  border-radius: 3px;
+}
+
+.meter-window[data-blank] {
+  color: #7f95c4;
+}
+
+/* Ten faces round a drum: the radius is half the height over tan 18° */
+.meter-drum {
+  --r: calc(var(--h) * 1.539);
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--r) * -1)) rotateX(var(--turn));
+  transition: transform 360ms var(--ease);
+}
+
+.meter-drum > span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  backface-visibility: hidden;
+  transform: rotateX(var(--face)) translateZ(var(--r));
+}
+
+/* ---------- Reading a document ---------- */
+
+/* A marker line runs down the page while it is being read */
+.reading {
+  animation: reading 1100ms cubic-bezier(0.5, 0, 0.5, 1) infinite alternate;
+}
+
+@keyframes reading {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(9px);
+  }
+}
+
+/* One pass over the scanned page when it opens */
+.scan-pass {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scan-pass::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 100%;
+  border-bottom: 14px solid var(--marker);
+  opacity: 0.75;
+  mix-blend-mode: multiply;
+  transform: translateY(-101%);
+  animation: scan-pass 1200ms cubic-bezier(0.5, 0, 0.4, 1) 150ms both;
+}
+
+@keyframes scan-pass {
+  from {
+    transform: translateY(-101%);
+  }
+  to {
+    transform: translateY(15px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    animation-play-state: running !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  /* The crows still leave over the limit, but fade instead of flying */
+  .crow .crow-flying {
+    display: none;
+  }
+
+  .crow .crow-perched {
+    visibility: visible !important;
+  }
+
+  .crow svg,
+  .crow[data-gone] svg {
+    transform: none;
+    transition: opacity 200ms !important;
   }
 }
 
@@ -214,6 +686,12 @@ a {
   footer,
   .print\:hidden {
     display: none !important;
+  }
+
+  /* Printing should not depend on what has been scrolled to */
+  main *,
+  main *::before {
+    animation: none !important;
   }
 
   .marked::before {

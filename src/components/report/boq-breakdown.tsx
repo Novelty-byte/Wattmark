@@ -3,6 +3,7 @@ import { Check, CircleHelp, X } from "lucide-react";
 import type { MissingBoqSummary } from "@/core/types";
 import { Sheet, SheetHeader } from "@/components/ui/sheet";
 import { formatPkr } from "@/lib/format";
+import { watchSeen } from "@/lib/watch-seen";
 
 export function BoqBreakdownCard({ summary }: { summary: MissingBoqSummary }) {
   return (
@@ -11,18 +12,22 @@ export function BoqBreakdownCard({ summary }: { summary: MissingBoqSummary }) {
         title="Safety and hidden-cost items"
         note={`${summary.includedCount} of 6 are in the quote`}
       />
-      <ul className="divide-y divide-line text-[14px]">
-        {summary.items.map((item) => {
+      <ul ref={watchSeen} className="divide-y divide-line text-[14px]">
+        {summary.items.map((item, i) => {
           const included = item.status === "included";
           const missing = item.status === "missing";
           return (
-            <li key={item.key} className="flex items-start gap-3 px-4 py-2.5 sm:px-5">
+            <li
+              key={item.key}
+              className="flex items-start gap-3 px-4 py-2.5 sm:px-5"
+              style={{ "--d": `${200 + i * 110}ms` } as React.CSSProperties}
+            >
               {included ? (
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-good" strokeWidth={2.4} />
+                <Check className="ink-icon mt-0.5 h-4 w-4 shrink-0 text-good" strokeWidth={2.4} />
               ) : missing ? (
-                <X className="mt-0.5 h-4 w-4 shrink-0 text-bad" strokeWidth={2.4} />
+                <X className="ink-icon mt-0.5 h-4 w-4 shrink-0 text-bad" strokeWidth={2.4} />
               ) : (
-                <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-warn" strokeWidth={2} />
+                <CircleHelp className="ink-icon mt-0.5 h-4 w-4 shrink-0 text-warn" strokeWidth={2} />
               )}
               <div className="min-w-0 flex-1">
                 <p className="leading-snug font-medium text-ink">

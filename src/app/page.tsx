@@ -1,9 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { BillChecks } from "@/components/bill-checks";
 import { LiveBill } from "@/components/live-bill";
+import { PowerLine } from "@/components/power-line";
 import { SampleReports } from "@/components/sample-reports";
 import { ScribbleLink, useScribbleRouter } from "@/components/scribble-transition";
+import { Seen } from "@/components/seen";
+import { StepSketch } from "@/components/sketch";
 import { useAuditStore, type AppMode } from "@/lib/audit-store";
 import { Button } from "@/components/ui/button";
 import { SheetHeader } from "@/components/ui/sheet";
@@ -36,6 +40,7 @@ const STEPS = [
 export default function HomePage() {
   const { push } = useScribbleRouter();
   const { setMode } = useAuditStore();
+  const [reading, setReading] = useState({ units: 0, over: false });
 
   const start = (mode: AppMode) => {
     setMode(mode);
@@ -44,7 +49,8 @@ export default function HomePage() {
 
   return (
     <>
-      <div className="on-navy bg-navy text-white">
+      <div className="on-navy relative bg-navy text-white">
+        <PowerLine units={reading.units} over={reading.over} />
         <div className="wrap grid gap-8 pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-14 lg:pt-12">
           <div className="lg:pb-12">
             <h1 className="display max-w-[12ch] text-[42px] leading-[1] sm:text-[58px]">
@@ -68,7 +74,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="relative -mb-12 lg:-mb-16">
-            <LiveBill />
+            <LiveBill onReading={setReading} />
           </div>
         </div>
       </div>
@@ -111,15 +117,18 @@ export default function HomePage() {
         <h2 className="display mt-12 text-[24px] text-ink">How a check runs</h2>
         <ol className="mt-4 grid border-t-2 border-ink md:grid-cols-3">
           {STEPS.map((step, i) => (
-            <li
+            <Seen
+              as="li"
+              replay
               key={step.title}
-              className="border-line pt-4 pb-5 not-last:border-b md:pr-8 md:not-first:pl-8 md:not-last:border-r md:not-last:border-b-0"
+              className="relative border-line pt-4 pb-5 not-last:border-b md:pr-8 md:not-first:pl-8 md:not-last:border-r md:not-last:border-b-0"
             >
+              <StepSketch step={i} className="absolute top-1.5 right-0 h-[33px] w-12 text-accent md:right-6" />
               <h3 className="text-[15px] font-semibold text-ink">
                 {i + 1}. {step.title}
               </h3>
               <p className="mt-1 max-w-[52ch] text-[14px] leading-normal text-ink-2">{step.body}</p>
-            </li>
+            </Seen>
           ))}
         </ol>
       </div>

@@ -124,7 +124,7 @@ export function Segmented<T extends string>({
           aria-pressed={value === opt.value}
           onClick={() => onChange(opt.value)}
           className={cn(
-            "h-7 rounded-md px-3 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150",
+            "h-7 rounded-md px-3 text-[13px] font-semibold whitespace-nowrap transition-[background-color,color,scale] duration-150 active:scale-95",
             value === opt.value
               ? "bg-accent text-white"
               : "text-ink-2 hover:text-ink",

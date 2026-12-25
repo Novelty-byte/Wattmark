@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { Crow } from "@/components/crow";
 import { ScribbleLink } from "@/components/scribble-transition";
 import { useAuditStore } from "@/lib/audit-store";
 import { formatDate } from "@/lib/format";
@@ -90,7 +91,8 @@ export function SiteFooter() {
       </div>
 
       {/* Torn off along a dashed line, like the payment slip at the foot of a bill */}
-      <div className="border-t border-dashed border-[#5b76ab]">
+      <div className="relative border-t border-dashed border-[#5b76ab]">
+        <Crow className="crow-left right-[12%] lg:right-[8%]" />
         <div className="wrap flex flex-col gap-2 py-5 text-[13px] text-[#b9c7e2] lg:flex-row lg:justify-between lg:gap-12">
           <p className="max-w-[78ch] text-pretty">
             Nothing is stored on our server. Images you upload are read by Google Gemini, so cover

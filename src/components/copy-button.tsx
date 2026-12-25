@@ -24,7 +24,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
 
   return (
     <Button type="button" size="sm" onClick={() => void copy()}>
-      {copied ? <Check className="h-4 w-4" strokeWidth={2.2} /> : <Copy className="h-4 w-4" strokeWidth={1.8} />}
+      {copied ? <Check className="ink-icon h-4 w-4" strokeWidth={2.2} /> : <Copy className="h-4 w-4" strokeWidth={1.8} />}
       <span aria-live="polite">{copied ? "Copied" : label}</span>
     </Button>
   );
